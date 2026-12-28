@@ -33,9 +33,22 @@
   --color-on-lamp: #1b1e31;
   --color-wood-top: #c99a63;
   --color-wood-front: #a97c4b;
-  /* Inside the cabinet, and with its light on. */
-  --color-niche: #735434;
-  --color-niche-lit: #ca9b52;
+
+  /* The Projects cabinet: walnut, darker than the desk it stands on. */
+  --color-cabinet: #6f4a30;
+  --color-cabinet-shade: #523420;
+  --color-cabinet-edge: #96683f;
+  --color-drawer: #85593a;
+  --color-drawer-lit: #96683f;
+  --color-label: #fff8e8;
+  --color-brass: #b98a35;
+  /* What its compartments are lined with: bare wood until a project moves in. */
+  --color-lining-bare: #5b3c27;
+  --color-lining-blue: #a9c0e8;
+  --color-lining-yellow: #f3d98b;
+  --color-lining-coral: #efb9a3;
+  --color-lining-teal: #9fcfc4;
+  --color-lining-lit: #ffffff;
 
   /* One type scale: phone sizes, stepping up at md in the classes below. */
   --text-meta: 0.9375rem;
@@ -83,8 +96,19 @@
     --color-rule: #3e4561;
     --color-wood-top: #a57a4c;
     --color-wood-front: #5c4129;
-    --color-niche: #432f1d;
-    --color-niche-lit: #a07b40;
+    --color-cabinet: #4a3322;
+    --color-cabinet-shade: #1f1512;
+    --color-cabinet-edge: #7d583b;
+    --color-drawer: #5e4230;
+    --color-drawer-lit: #704f38;
+    --color-label: #33261f;
+    --color-brass: #a87f36;
+    --color-lining-bare: #38271c;
+    --color-lining-blue: #2d4478;
+    --color-lining-yellow: #946012;
+    --color-lining-coral: #8a3f36;
+    --color-lining-teal: #265c5a;
+    --color-lining-lit: #ffc65c;
     color-scheme: dark;
   }
 }

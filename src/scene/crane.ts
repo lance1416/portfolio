@@ -8,6 +8,8 @@ import { type Box, type Mood, px, rect, type SceneFactory } from './engine';
 
 export const CRANE_W = 48;
 export const CRANE_H = 40;
+/** Without the room for the cat. */
+export const CRANE_ALONE_W = 33;
 
 export const CRANE_CAT_BOX: Box = {
   x: CRANE_W - CAT_W,

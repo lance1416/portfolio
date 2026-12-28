@@ -5,6 +5,7 @@
  */
 import type { CatSpot } from '@/utils/cats';
 import {
+  CRANE_ALONE_W,
   CRANE_CAT_BOX,
   CRANE_H,
   CRANE_W,
@@ -42,17 +43,25 @@ interface PageObject extends SceneObject {
   cat?: { spot: CatSpot; box: Box };
 }
 
-export const OBJECTS: Record<string, SceneObject & { page: PageObject }> = {
+interface ProjectObject extends SceneObject {
+  /** What its compartment in the cabinet is lined with, to set it off. */
+  lining: string;
+  page: PageObject;
+}
+
+export const OBJECTS: Record<string, ProjectObject> = {
   iqbank: {
     scene: monitor,
     w: MONITOR_W,
     h: MONITOR_H,
+    lining: 'bg-lining-blue',
     page: { scene: monitor, w: MONITOR_W, h: MONITOR_H, scale: [4, 6] },
   },
   ctws: {
     scene: toaster,
     w: TOASTER_W,
     h: TOASTER_H,
+    lining: 'bg-lining-yellow',
     page: {
       scene: toasterAndCat,
       w: TOASTER_AND_CAT_W,
@@ -65,6 +74,7 @@ export const OBJECTS: Record<string, SceneObject & { page: PageObject }> = {
     scene: hardDisk,
     w: DISK_W,
     h: DISK_H,
+    lining: 'bg-lining-coral',
     page: {
       scene: diskAndCat,
       w: DISK_AND_CAT_W,
@@ -75,8 +85,9 @@ export const OBJECTS: Record<string, SceneObject & { page: PageObject }> = {
   },
   evogami: {
     scene: paperCrane,
-    w: CRANE_W,
+    w: CRANE_ALONE_W,
     h: CRANE_H,
+    lining: 'bg-lining-teal',
     page: {
       scene: craneAndCat,
       w: CRANE_W,
