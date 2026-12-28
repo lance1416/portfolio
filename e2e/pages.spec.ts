@@ -1,0 +1,123 @@
+import { expect, test } from '@playwright/test';
+import { ALL, PAGES, PROJECTS } from './pages';
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('every page says what it is', async ({ page }) => {
+    const titles = new Set<string>();
+    for (const [path, heading] of Object.entries(PAGES)) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+      const url = `https://www.lance1416.com${path}`;
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+        'href',
+        url,
+      );
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+        'content',
+        url,
+      );
+      await expect(page.locator('meta[name=description]')).toHaveAttribute(
+        'content',
+        /.{50}/,
+      );
+      titles.add(await page.title());
+    }
+    expect(titles.size).toBe(Object.keys(PAGES).length);
+  });
+});
+
+test('every link preview, sitemap entry and header is served', async ({
+  page,
+  request,
+}) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  for (const path of Object.keys(PAGES)) {
+    await page.goto(path);
+    const image = await page
+      .locator('meta[property="og:image"]')
+      .getAttribute('content');
+    const response = await request.get(new URL(image ?? '').pathname);
+    expect(response.status(), image ?? path).toBe(200);
+    expect(sitemap).toContain(`<loc>https://www.lance1416.com${path}</loc>`);
+  }
+  const home = await request.get('/');
+  expect(home.headers()['x-content-type-options']).toBe('nosniff');
+  expect((await request.get('/resume.pdf')).headers()['content-type']).toBe(
+    'application/pdf',
+  );
+});
+
+for (const path of ALL) {
+  test(`${path} loads without errors or sideways scroll`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !/status of 404/.test(message.text()))
+        errors.push(message.text());
+    });
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(path === '/nope' ? 404 : 200);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await page.waitForLoadState('networkidle');
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    // The page clips what sticks out, so look for text that was cut off too.
+    const cutOff = await page.evaluate(() =>
+      [...document.querySelectorAll('main :is(h1, h2, h3, p, li, dd)')]
+        .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
+        .map((el) => el.textContent?.slice(0, 40)),
+    );
+    expect(cutOff).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the first screen of Home has the title, place, stack, résumé and email', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const target of [
+    page.getByRole('heading', { level: 1 }),
+    page.getByText('Oxford, UK. TypeScript, Python, Rust'),
+    page.getByRole('link', { name: 'Download résumé' }),
+    page.getByRole('link', { name: 'Email me' }),
+  ])
+    await expect(target).toBeInViewport({ ratio: 1 });
+});
+
+test('each project on Home opens its own page, which leads to the next', async ({
+  page,
+}) => {
+  for (const [path, title] of Object.entries(PROJECTS)) {
+    await page.goto('/');
+    await page.getByRole('link', { name: title, exact: true }).first().click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  }
+  await page.goto('/projects/iqbank');
+  await page.getByRole('link', { name: 'CTWS' }).click();
+  await expect(page).toHaveURL('/projects/ctws');
+});
+
+test('Back returns to the same place on the page', async ({ page }) => {
+  await page.goto('/projects');
+  const link = page.getByRole('link', { name: 'UofTinder' });
+  await link.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  expect(before).toBeGreaterThan(200);
+  await page
+    .getByRole('link', { name: 'Evogami', exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL('/projects/evogami');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  const left = await page.evaluate(() => history.length);
+  expect(left).toBeGreaterThan(1);
+  await page.goBack();
+  await expect(page).toHaveURL('/projects');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+});
