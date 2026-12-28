@@ -1,10 +1,15 @@
 import { Link, useLocation } from 'react-router';
+import { BarChart } from '@/components/BarChart';
 import { PageTop } from '@/components/PageTop';
 import { PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
 import { ProjectImage } from '@/components/ProjectImage';
 import { StorageStack } from '@/components/StorageStack';
-import { projectPath, projects } from '@/data/projects';
+import {
+  type Project as ProjectData,
+  projectPath,
+  projects,
+} from '@/data/projects';
 import { OBJECTS } from '@/scene/objects';
 import { pageMeta } from '@/utils/meta';
 
@@ -59,6 +64,51 @@ function DeskObject({ id }: { id: string }) {
   );
 }
 
+/** The end of the page: the next project's object, framed, and the way back. */
+function NextProject({ project }: { project: ProjectData }) {
+  const object = OBJECTS[project.id];
+  return (
+    <nav
+      aria-label="More projects"
+      className="mt-20 flex flex-col gap-x-10 gap-y-6 border-t border-rule pt-10 md:mt-28 md:flex-row md:items-end md:justify-between"
+    >
+      <div className="group relative flex flex-col gap-x-10 gap-y-6 sm:flex-row sm:items-center">
+        {object && (
+          <div className="frame sm:w-80 sm:shrink-0">
+            <div className="flex h-44 items-end justify-center overflow-hidden bg-wall">
+              <PixelScene
+                scene={object.scene}
+                width={object.w}
+                height={object.h}
+                className={object.h > 20 ? 'h-40 w-auto' : 'h-24 w-auto'}
+              />
+            </div>
+            <div className="desk-edge" />
+          </div>
+        )}
+        <div>
+          <p className="meta">Next project</p>
+          <Link
+            to={projectPath(project.id)}
+            viewTransition
+            className="heading-section mt-1 inline-block underline decoration-2 underline-offset-6 group-hover:decoration-4 after:absolute after:inset-0"
+          >
+            {project.title}
+          </Link>
+          <p className="mt-2">{project.kind}</p>
+        </div>
+      </div>
+      <Link
+        to="/projects"
+        viewTransition
+        className="link inline-flex min-h-11 items-center self-start font-bold md:self-end"
+      >
+        See every project
+      </Link>
+    </nav>
+  );
+}
+
 export default function Project() {
   const project = find(useLocation().pathname);
   if (!project) return null;
@@ -66,7 +116,7 @@ export default function Project() {
 
   const facts = [
     ['Role', project.role],
-    ['Team', project.team],
+    ...(project.team ? [['Team', project.team]] : []),
     ['When', project.period],
     ['Built with', project.stack.join(', ')],
   ];
@@ -106,19 +156,21 @@ export default function Project() {
 
         <div className="mt-10 md:mt-14">
           {project.image ? (
-            <ProjectImage
-              id={project.id}
-              image={project.image}
-              sizes="(min-width: 1248px) 1152px, 92vw"
-              eager
-              className="h-auto w-full border border-rule"
-            />
+            <div className="frame">
+              <ProjectImage
+                id={project.id}
+                image={project.image}
+                sizes="(min-width: 1248px) 1120px, 90vw"
+                eager
+                className="h-auto w-full"
+              />
+            </div>
           ) : (
             <StorageStack />
           )}
         </div>
 
-        {project.sections.map(({ heading, body, code }) => (
+        {project.sections.map(({ heading, body, code, chart }) => (
           <section
             key={heading}
             className="grid gap-x-8 gap-y-4 pt-14 md:grid-cols-12 md:pt-20"
@@ -130,6 +182,7 @@ export default function Project() {
                   {paragraph}
                 </p>
               ))}
+              {chart && <BarChart {...chart} />}
               {code && (
                 <figure>
                   {/* biome-ignore lint/a11y/noNoninteractiveTabindex: so the keyboard can scroll it sideways */}
@@ -143,20 +196,7 @@ export default function Project() {
           </section>
         ))}
 
-        <nav
-          aria-label="Next project"
-          className="mt-20 border-t border-rule pt-8 md:mt-28"
-        >
-          <p className="meta">Next project</p>
-          <Link
-            to={projectPath(next.id)}
-            viewTransition
-            className="heading-section mt-1 inline-block underline decoration-2 underline-offset-6 hover:decoration-4"
-          >
-            {next.title}
-          </Link>
-          <p className="mt-2">{next.kind}</p>
-        </nav>
+        <NextProject project={next} />
       </div>
     </article>
   );

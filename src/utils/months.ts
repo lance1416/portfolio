@@ -35,17 +35,17 @@ export function yearOf(index: number): number {
   return Math.floor(index / 12);
 }
 
-/** 'Jun – Aug 2026', 'Jan 2025 – Mar 2026', or 'Apr 2025 – Present'. */
+/** 'Jun to Aug 2026', 'Jan 2025 to Mar 2026', or 'Apr 2025 to now'. */
 export function formatPeriod(start: string, end?: string): string {
   const s = toMonthIndex(start);
   const startLabel = `${monthName(s)} ${yearOf(s)}`;
-  if (end === undefined) return `${startLabel} – Present`;
+  if (end === undefined) return `${startLabel} to now`;
 
   const e = toMonthIndex(end);
   const endLabel = `${monthName(e)} ${yearOf(e)}`;
   return yearOf(s) === yearOf(e)
-    ? `${monthName(s)} – ${endLabel}`
-    : `${startLabel} – ${endLabel}`;
+    ? `${monthName(s)} to ${endLabel}`
+    : `${startLabel} to ${endLabel}`;
 }
 
 /** Inclusive month count as '3 mos', '1 yr', '1 yr 6 mos'. */

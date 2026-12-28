@@ -12,10 +12,17 @@ export interface ProjectImage {
   alt: string;
 }
 
+export interface Chart {
+  caption: string;
+  /** Drawn to scale, against the largest. */
+  bars: { label: string; value: number; unit: string }[];
+}
+
 interface CaseSection {
   heading: string;
   body: string[];
   code?: { caption: string; text: string };
+  chart?: Chart;
 }
 
 export interface Project {
@@ -29,7 +36,8 @@ export interface Project {
   /** What was done and what came of it, in a sentence or two. */
   summary: string;
   role: string;
-  team: string;
+  /** Omitted when it was just me. */
+  team?: string;
   period: string;
   stack: string[];
   links: ProjectLink[];
@@ -80,6 +88,13 @@ export const projects: Project[] = [
           'The backend integration suite took 28 seconds, and most of that wasn’t spent testing. Every test created about six users and logged each one in, and each login ran a deliberately slow password hash.',
           'I made the hash cheap in tests only, and issued session cookies directly instead of logging in over HTTP. The login tests still go through the real flow. The same 171 tests then ran in 1.3 seconds, with no change to production behaviour.',
         ],
+        chart: {
+          caption: 'Time to run the same 171 backend integration tests',
+          bars: [
+            { label: 'Before', value: 28, unit: 'seconds' },
+            { label: 'After', value: 1.3, unit: 'seconds' },
+          ],
+        },
       },
       {
         heading: 'Then making them trustworthy',
@@ -107,7 +122,6 @@ export const projects: Project[] = [
     summary:
       'A workspace for one person, where tasks, meetings, people, notes and reading all link to each other. I designed and built all of it, and shipped more than 50 releases in under three months.',
     role: 'Sole developer',
-    team: 'Just me',
     period: 'Sep 2026 to now',
     stack: [
       'TypeScript',
@@ -134,7 +148,7 @@ export const projects: Project[] = [
       {
         heading: 'Making a missing filter a type error',
         body: [
-          'Every row belongs to a workspace, and forgetting that filter in one query would leak someone else’s data. Reviewing for it by eye doesn’t scale, so I made it a matter of types. A query’s conditions are only accepted after a Scope, and only one file can create one.',
+          'One server can hold several accounts, and nobody should ever see another person’s data. Every row belongs to a workspace, and forgetting that filter in one query would be enough to leak it. Reviewing for it by eye doesn’t scale, so I made it a matter of types. A query’s conditions are only accepted after a Scope, and only one file can create one.',
         ],
         code: {
           caption: 'From apps/api/src/platform/db/scope.ts',
@@ -202,11 +216,22 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
           'The emulator then exits with a code that says pass or fail, chosen so it can’t be confused with the emulator’s own errors. CI runs the same tests.',
         ],
         code: {
-          caption: 'Registering a test, from kernel/src/ktest/mod.rs',
+          caption:
+            'A test that needs a real timer interrupt, from kernel/src/arch/x86_64/ktests.rs',
           text: `kernel_test! {
-    /// What it checks.
-    fn ticks_advance() {
-        assert!(...);
+    /// The timer interrupt counts ticks, and wakes a sleeping thread at its
+    /// deadline.
+    fn timer_wakes_sleeper() {
+        const SLEEP_TICKS: u32 = 3;
+        let start = timer::ticks();
+        timer::sleep(timer::TIMER_INTERRUPT_INTERVAL * SLEEP_TICKS);
+        let slept = timer::ticks() - start;
+        assert!(
+            slept >= u64::from(SLEEP_TICKS),
+            "woke after {slept} ticks, before the {SLEEP_TICKS} it slept for"
+        );
+        // Sleeping a zero duration doesn't block.
+        timer::sleep(Duration::ZERO);
     }
 }`,
         },

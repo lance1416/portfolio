@@ -37,15 +37,15 @@ describe('nowMonthPosition', () => {
 
 describe('formatPeriod', () => {
   it('drops the repeated year within one year', () => {
-    expect(formatPeriod('2026-06', '2026-08')).toBe('Jun – Aug 2026');
+    expect(formatPeriod('2026-06', '2026-08')).toBe('Jun to Aug 2026');
   });
 
   it('keeps both years across a year boundary', () => {
-    expect(formatPeriod('2025-11', '2026-02')).toBe('Nov 2025 – Feb 2026');
+    expect(formatPeriod('2025-11', '2026-02')).toBe('Nov 2025 to Feb 2026');
   });
 
-  it('shows ongoing roles as Present', () => {
-    expect(formatPeriod('2025-04')).toBe('Apr 2025 – Present');
+  it('shows ongoing roles as lasting to now', () => {
+    expect(formatPeriod('2025-04')).toBe('Apr 2025 to now');
   });
 });
 
