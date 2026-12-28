@@ -170,11 +170,6 @@
     @apply h-9 border-t-12 border-wood-top bg-wood-front;
   }
 
-  /* A picture frame, in the desk's wood. */
-  .frame {
-    @apply border-8 border-wood-top bg-wood-front p-1 outline-3 outline-wood-front md:border-12;
-  }
-
   /* The cabinet stands right on the footer's desk. */
   main:has(> .cabinet-page) + footer > :first-child {
     display: none;
@@ -193,6 +188,11 @@
   .pixels {
     image-rendering: pixelated;
   }
+}
+
+/* A picture frame, in the desk's wood. */
+@utility frame {
+  @apply border-8 border-wood-top bg-wood-front p-1 outline-3 outline-wood-front md:border-12;
 }
 
 /*
