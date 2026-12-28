@@ -26,17 +26,17 @@ pnpm preview    # preview the production build
 
 ## Scripts
 
-| Script         | Description                                 |
-| -------------- | ------------------------------------------- |
-| `pnpm dev`     | Start the Vite dev server with HMR          |
-| `pnpm build`   | Type-check and produce a production build    |
-| `pnpm preview` | Serve the production build locally           |
-| `pnpm lint`    | Lint with Biome                             |
-| `pnpm format`  | Format with Biome                          |
-| `pnpm check`   | Lint, format, and organize imports (write)  |
-| `pnpm test`    | Run Vitest in watch mode                    |
-| `pnpm test:run`| Run the test suite once                     |
-| `pnpm test:e2e`| Run Playwright end-to-end tests             |
+| Script          | Description                                |
+| --------------- | ------------------------------------------ |
+| `pnpm dev`      | Start the Vite dev server with HMR         |
+| `pnpm build`    | Type-check and produce a production build  |
+| `pnpm preview`  | Serve the production build locally         |
+| `pnpm lint`     | Lint with Biome                            |
+| `pnpm format`   | Format with Biome                          |
+| `pnpm check`    | Lint, format, and organize imports (write) |
+| `pnpm test`     | Run Vitest in watch mode                   |
+| `pnpm test:run` | Run the test suite once                    |
+| `pnpm test:e2e` | Run Playwright end-to-end tests            |
 
 ## Project structure
 
