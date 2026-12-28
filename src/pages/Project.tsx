@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { BarChart } from '@/components/BarChart';
 import { PageTop } from '@/components/PageTop';
@@ -64,6 +65,18 @@ function DeskObject({ id }: { id: string }) {
   );
 }
 
+/** The way back to the cabinet, at both ends of the page. */
+const AllProjects = () => (
+  <Link
+    to="/projects"
+    viewTransition
+    className="link inline-flex min-h-11 items-center gap-2 font-bold"
+  >
+    <ArrowLeft aria-hidden size={20} className="-mt-0.5 shrink-0" />
+    All projects
+  </Link>
+);
+
 /** The end of the page: the next project's object, framed, and the way back. */
 function NextProject({ project }: { project: ProjectData }) {
   const object = OBJECTS[project.id];
@@ -98,13 +111,9 @@ function NextProject({ project }: { project: ProjectData }) {
           <p className="mt-2">{project.kind}</p>
         </div>
       </div>
-      <Link
-        to="/projects"
-        viewTransition
-        className="link inline-flex min-h-11 items-center self-start font-bold md:self-end"
-      >
-        See every project
-      </Link>
+      <div className="shrink-0">
+        <AllProjects />
+      </div>
     </nav>
   );
 }
@@ -123,7 +132,11 @@ export default function Project() {
 
   return (
     <article>
-      <PageTop title={project.title} object={<DeskObject id={project.id} />}>
+      <PageTop
+        title={project.title}
+        back={<AllProjects />}
+        object={<DeskObject id={project.id} />}
+      >
         <p className="lead mt-5">{project.summary}</p>
         <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
           {project.links.map(({ label, url }, i) => (

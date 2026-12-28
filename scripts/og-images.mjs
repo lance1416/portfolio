@@ -26,7 +26,7 @@ for (const [name, path] of Object.entries(PAGES)) {
   // Only the wall and the desk, filling the card: no navigation or buttons.
   await page.addStyleTag({
     content: `
-      nav, footer, header :has(> .btn) { display: none !important; }
+      nav, footer, header :has(> .btn), header :has(> [href="/projects"]) { display: none !important; }
       main header { height: 630px; display: flex; flex-direction: column; }
       main header > .bg-wall { flex: 1; display: flex; }
       main header .container-page { padding-top: 48px; }

@@ -89,6 +89,19 @@ test('the first screen of Home has the title, place, stack, résumé and email',
     await expect(target).toBeInViewport({ ratio: 1 });
 });
 
+test('a project page leads back to the projects, from its top and its end', async ({
+  page,
+}) => {
+  for (const end of ['first', 'last'] as const) {
+    await page.goto('/projects/ctws');
+    await page.getByRole('link', { name: 'All projects' })[end]().click();
+    await expect(page).toHaveURL('/projects');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Projects',
+    );
+  }
+});
+
 test('each project on Home opens its own page, which leads to the next', async ({
   page,
 }) => {
