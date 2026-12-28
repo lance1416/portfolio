@@ -15,7 +15,7 @@
  */
 
 export type Point = [x: number, y: number];
-export type Pauli = 'X' | 'Z';
+type Pauli = 'X' | 'Z';
 
 const S = 50; // qubit spacing
 const X0 = 80;
@@ -35,11 +35,11 @@ export const QUBITS: Qubit[] = Array.from({ length: 9 }, (_, i) => {
 
 const q = (r: number, c: number) => r * 3 + c;
 
-export type Face =
+type Face =
   | { kind: 'square'; centre: Point }
   | { kind: 'half'; centre: Point; side: 'up' | 'down' | 'left' | 'right' };
 
-export interface Check {
+interface Check {
   type: Pauli;
   /** Indices into QUBITS. */
   qubits: number[];
@@ -115,7 +115,7 @@ export const trippedBy = (i: number) =>
   );
 
 /** Traces a face's outline (no fill or stroke). */
-export function tracePath(ctx: CanvasRenderingContext2D, face: Face) {
+function tracePath(ctx: CanvasRenderingContext2D, face: Face) {
   const [cx, cy] = face.centre;
   ctx.beginPath();
   if (face.kind === 'square') {

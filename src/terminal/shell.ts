@@ -20,7 +20,7 @@ export type Effect =
   | { type: 'clear' }
   | { type: 'exit' };
 
-export interface Result {
+interface Result {
   output: Output[];
   effect?: Effect;
 }
@@ -58,7 +58,7 @@ function list(node: DirNode, path: Path): Output {
   };
 }
 
-export const COMMANDS: Record<string, Command> = {
+const COMMANDS: Record<string, Command> = {
   help: {
     usage: 'help',
     summary: 'list commands',

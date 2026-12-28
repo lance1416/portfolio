@@ -1,4 +1,4 @@
-export interface EducationItem {
+interface EducationItem {
   id: string;
   institution: string;
   degree: string;
@@ -6,7 +6,7 @@ export interface EducationItem {
   details: string;
 }
 
-export interface AwardItem {
+interface AwardItem {
   title: string;
   issuer: string;
   year: string;

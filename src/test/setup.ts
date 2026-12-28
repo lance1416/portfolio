@@ -19,6 +19,7 @@ beforeEach(() => {
     onchange: null,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
+    // Deprecated, but part of the type.
     addListener: vi.fn(),
     removeListener: vi.fn(),
     dispatchEvent: vi.fn(),
@@ -49,9 +50,3 @@ class NoopObserver {
 }
 globalThis.IntersectionObserver =
   NoopObserver as unknown as typeof IntersectionObserver;
-globalThis.ResizeObserver = NoopObserver as unknown as typeof ResizeObserver;
-
-Object.defineProperty(document, 'fonts', {
-  configurable: true,
-  value: { ready: Promise.resolve() },
-});

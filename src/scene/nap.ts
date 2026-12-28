@@ -1,8 +1,7 @@
 /**
  * The cat asleep, curled into a loaf with its tail wrapped round the front,
- * z's drifting up. Once every hiding place is found it naps on the dock (or
- * the footer); petting it (`wake`) opens its eyes for a moment, and they
- * follow the pointer like the other cats'.
+ * z's drifting up: it naps on the footer. Petting it (`wake`) opens its eyes
+ * for a moment, and they follow the pointer like the other cats'.
  */
 import { CAT_COLORS, PUPIL } from './cat';
 import { px, type SceneFactory } from './engine';

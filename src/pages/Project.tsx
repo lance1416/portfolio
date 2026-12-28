@@ -32,15 +32,15 @@ function DeskObject({ id }: { id: string }) {
   if (!object) return null;
   const { w, h } = object.box;
   // Small objects at 8×, tall ones at 6×; both smaller on phones.
-  const scale = h > 20 ? [4, 6] : [6, 8];
+  const [small, large] = h > 20 ? [4, 6] : [6, 8];
   return (
     <div
       style={
         {
-          '--w': `${w * (scale[0] ?? 4)}px`,
-          '--h': `${h * (scale[0] ?? 4)}px`,
-          '--md-w': `${w * (scale[1] ?? 6)}px`,
-          '--md-h': `${h * (scale[1] ?? 6)}px`,
+          '--w': `${w * small}px`,
+          '--h': `${h * small}px`,
+          '--md-w': `${w * large}px`,
+          '--md-h': `${h * large}px`,
         } as React.CSSProperties
       }
       className="h-(--h) w-(--w) md:h-(--md-h) md:w-(--md-w)"
@@ -58,8 +58,7 @@ function DeskObject({ id }: { id: string }) {
 export default function Project() {
   const project = find(useLocation().pathname);
   if (!project) return null;
-  const next =
-    projects[(projects.indexOf(project) + 1) % projects.length] ?? project;
+  const next = projects[(projects.indexOf(project) + 1) % projects.length];
 
   const facts = [
     ['Role', project.role],

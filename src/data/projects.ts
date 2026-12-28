@@ -1,4 +1,4 @@
-export interface ProjectLink {
+interface ProjectLink {
   label: string;
   url: string;
 }
@@ -12,7 +12,7 @@ export interface ProjectImage {
   alt: string;
 }
 
-export interface CaseSection {
+interface CaseSection {
   heading: string;
   body: string[];
   code?: { caption: string; text: string };
@@ -242,7 +242,7 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
 
 export const projectPath = (id: string) => `/projects/${id}`;
 
-export interface SmallProject {
+interface SmallProject {
   title: string;
   year: string;
   description: string;

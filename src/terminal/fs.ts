@@ -4,7 +4,7 @@ import { projects } from '@/data/projects';
 import { awardsData, dissertationData, educationData } from '@/data/research';
 import { formatPeriod } from '@/utils/months';
 
-export interface FileNode {
+interface FileNode {
   kind: 'file';
   /** Printed by `cat`, as JSON. */
   data?: unknown;

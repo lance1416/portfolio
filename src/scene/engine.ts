@@ -1,10 +1,10 @@
 /**
- * The shared pieces of the site's pixel scenes. Every scene draws on a
- * 192×108 canvas scaled up by CSS (`image-rendering: pixelated`), so one
- * canvas pixel is one "pixel" of the art. Static parts are painted once into
- * offscreen layers; each frame composites them and draws particles.
+ * The shared pieces of the site's pixel scenes. Each scene draws on a small
+ * canvas scaled up by CSS (`image-rendering: pixelated`), so one canvas pixel
+ * is one "pixel" of the art.
  */
 
+/** The size of the 404's scene, the one that fills its page. */
 export const SCENE_W = 192;
 export const SCENE_H = 108;
 
