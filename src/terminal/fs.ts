@@ -1,6 +1,6 @@
 import { experienceData } from '@/data/experience';
 import { profile } from '@/data/profile';
-import { projects } from '@/data/projects';
+import { projects, smallProjects } from '@/data/projects';
 import { awardsData, dissertationData, educationData } from '@/data/research';
 import { formatPeriod } from '@/utils/months';
 
@@ -53,9 +53,8 @@ export const ROOT = dir('/', {
       }),
     ),
   ),
-  'projects/': dir(
-    '/projects',
-    byId(
+  'projects/': dir('/projects', {
+    ...byId(
       projects,
       ({ title, kind, summary, role, team, period, stack, links }) => ({
         title,
@@ -68,7 +67,20 @@ export const ROOT = dir('/', {
         links: links.map((l) => l.url),
       }),
     ),
-  ),
+    ...byId(
+      smallProjects.map((project) => ({
+        ...project,
+        id: project.title.toLowerCase().replaceAll(' ', '-'),
+      })),
+      ({ title, year, description, stack, link }) => ({
+        title,
+        year,
+        description,
+        stack,
+        link: link?.url,
+      }),
+    ),
+  }),
   'research/': dir('/research', {
     'dissertation.json': file(dissertationData),
     ...byId(educationData, ({ institution, degree, period, details }) => ({
@@ -91,9 +103,17 @@ export const ROOT = dir('/', {
   'resume.pdf': { kind: 'file', url: profile.resumeUrl },
 });
 
-/** Directory names are stored with a trailing slash, as `ls -p` shows them. */
-const childOf = (node: DirNode, name: string) =>
-  node.children[`${name}/`] ?? node.children[name];
+/**
+ * The child called `name`, and its full name: `iqbank` finds `iqbank.json`.
+ * Directory names are stored with a trailing slash, as `ls -p` shows them.
+ */
+function childOf(node: DirNode, name: string): [string, Node] | undefined {
+  const entries = Object.entries(node.children);
+  return (
+    entries.find(([full]) => full === `${name}/` || full === name) ??
+    entries.find(([full]) => full.replace(/\.\w+$/, '') === name)
+  );
+}
 
 /** A path as segments from the root: [] is ~, ['projects'] is ~/projects. */
 export type Path = string[];
@@ -115,11 +135,12 @@ export function resolve(
   }
 
   let node: Node = ROOT;
-  for (const part of path) {
+  for (const [i, part] of path.entries()) {
     if (node.kind !== 'dir') return null;
-    const next = childOf(node, part);
-    if (!next) return null;
-    node = next;
+    const child = childOf(node, part);
+    if (!child) return null;
+    path[i] = child[0].replace(/\/$/, '');
+    node = child[1];
   }
   return { path, node };
 }

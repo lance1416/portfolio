@@ -15,6 +15,8 @@ describe('resolve', () => {
     [['projects'], '~', []],
     [['projects'], '/experience', ['experience']],
     [['projects'], `./${firstProject}`, ['projects', firstProject]],
+    [[], 'projects/iqbank', ['projects', 'iqbank.json']],
+    [[], 'resume', ['resume.pdf']],
   ])('%j + %s → %j', (cwd, arg, path) => {
     expect(resolve(cwd, arg)?.path).toEqual(path);
   });
@@ -42,6 +44,16 @@ describe('run', () => {
     expect(out.type === 'ls' && out.entries.map((e) => e.name)).toEqual(
       expect.arrayContaining(['projects/', 'whoami.json', 'resume.pdf']),
     );
+  });
+
+  it('ignores the flags of ls', () => {
+    expect(run('ls -la', [])).toEqual(run('ls', []));
+    expect(run('ls -l projects', [])).toEqual(run('ls projects', []));
+  });
+
+  it('has the smaller projects too', () => {
+    const [out] = run('cat petpal', ['projects']).output;
+    expect(out).toMatchObject({ type: 'json', value: { title: 'PetPal' } });
   });
 
   it('cats JSON relative to the current directory', () => {
@@ -84,6 +96,7 @@ describe('run', () => {
       type: 'open',
       url: profile.resumeUrl,
     });
+    expect(run('open resume', [])).toEqual(run('open resume.pdf', []));
     expect(run('open github', ['research']).effect).toEqual({
       type: 'open',
       url: profile.links.github,

@@ -75,10 +75,13 @@ const COMMANDS: Record<string, Command> = {
   ls: {
     usage: 'ls [dir]',
     summary: 'list a directory',
-    run: ([arg], cwd) => {
+    run: (args, cwd) => {
+      // There's nothing more to show for -l or -a.
+      const arg = args.find((a) => !a.startsWith('-'));
       const target = resolve(cwd, arg ?? '.');
       if (!target) return error(`ls: ${arg}: no such file or directory`);
-      if (target.node.kind === 'file') return { output: [text(arg)] };
+      if (target.node.kind === 'file')
+        return { output: [text(target.path.at(-1) ?? '')] };
       return { output: [list(target.node, target.path)] };
     },
   },
