@@ -19,7 +19,8 @@ export function ProjectImage({
   eager?: boolean;
   className?: string;
 }) {
-  const travelling = useViewTransitionState(projectPath(id));
+  const toOrFromHome = useViewTransitionState('/');
+  const travelling = useViewTransitionState(projectPath(id)) && toOrFromHome;
   const src = (w: number) => `/projects/${image.name}-${w}.webp`;
   const widest = Math.max(...image.widths);
   return (

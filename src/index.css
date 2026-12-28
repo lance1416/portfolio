@@ -48,7 +48,6 @@
   --color-lining-yellow: #f3d98b;
   --color-lining-coral: #efb9a3;
   --color-lining-teal: #9fcfc4;
-  --color-lining-lit: #ffffff;
 
   /* One type scale: phone sizes, stepping up at md in the classes below. */
   --text-meta: 0.9375rem;
@@ -108,7 +107,6 @@
     --color-lining-yellow: #946012;
     --color-lining-coral: #8a3f36;
     --color-lining-teal: #265c5a;
-    --color-lining-lit: #ffc65c;
     color-scheme: dark;
   }
 }
@@ -194,6 +192,21 @@
     @apply h-9 border-t-12 border-wood-top bg-wood-front;
   }
 
+  /* Inside the cabinet, the desk's edge is a shelf's. */
+  .shelf-edge {
+    @apply border-cabinet-edge bg-cabinet;
+  }
+
+  /* On a coloured lining, text is ink and buttons are labels. */
+  .lined {
+    --color-link: var(--color-ink);
+    --color-muted: var(--color-ink);
+
+    .btn {
+      @apply border-2 border-brass bg-label text-ink hover:bg-lamp-bright hover:text-on-lamp;
+    }
+  }
+
   /* The cabinet stands right on the footer's desk. */
   main:has(> .cabinet-page) + footer > :first-child {
     display: none;
@@ -232,6 +245,40 @@
 ::view-transition-group(project-image) {
   animation-duration: 280ms;
   animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Into a project and back (see useDoor): the compartment's coloured lining
+ * opens up into the top of the page, or closes to its shelf, and the object
+ * moves with it. The page's words stay where they are, and wait for the room.
+ */
+::view-transition-group(lining),
+::view-transition-group(object) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+/* Only a colour, a light and its boards, so it can take any shape. */
+::view-transition-old(lining),
+::view-transition-new(lining) {
+  height: 100%;
+  object-fit: fill;
+}
+
+/* As tall in both places; on its page there may be a cat to its right. */
+::view-transition-old(object),
+::view-transition-new(object) {
+  width: auto;
+  height: 100%;
+}
+
+::view-transition-old(words) {
+  animation-duration: 80ms;
+}
+
+::view-transition-new(words) {
+  animation-duration: 200ms;
+  animation-delay: 180ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -28,7 +28,7 @@ for (const [name, path] of Object.entries(PAGES)) {
     content: `
       nav, footer, header :has(> .btn), header :has(> [href="/projects"]) { display: none !important; }
       main header { height: 630px; display: flex; flex-direction: column; }
-      main header > .bg-wall { flex: 1; display: flex; }
+      main header > :has(> .container-page) { flex: 1; display: flex; }
       main header .container-page { padding-top: 48px; }
       main header .container-page:has(> h1) { display: flex; flex-direction: column; }
       main header .container-page > :last-child { margin-top: auto; }

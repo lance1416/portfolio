@@ -11,7 +11,9 @@ import {
   projectPath,
   projects,
 } from '@/data/projects';
+import { useDoor } from '@/hooks/useDoor';
 import { OBJECTS } from '@/scene/objects';
+import { cn } from '@/utils/cn';
 import { pageMeta } from '@/utils/meta';
 
 /** The project at an address (routes.ts makes one route per project). */
@@ -37,7 +39,7 @@ export const meta = ({ location }: { location: { pathname: string } }) => {
  * A project's object, standing on the desk at the top of its page, with the
  * cat if it's there.
  */
-function DeskObject({ id }: { id: string }) {
+function DeskObject({ id, style }: { id: string; style: React.CSSProperties }) {
   const object = OBJECTS[id]?.page;
   if (!object) return null;
   const { scene, w, h, scale, cat } = object;
@@ -46,6 +48,7 @@ function DeskObject({ id }: { id: string }) {
     <div
       style={
         {
+          ...style,
           '--w': `${w * small}px`,
           '--h': `${h * small}px`,
           '--md-w': `${w * large}px`,
@@ -66,10 +69,13 @@ function DeskObject({ id }: { id: string }) {
 }
 
 /** The way back to the cabinet, at both ends of the page. */
-const AllProjects = () => (
+const AllProjects = ({ from }: { from: string }) => (
   <Link
     to="/projects"
+    state={{ from }}
     viewTransition
+    // The cabinet scrolls to the project's shelf instead.
+    preventScrollReset
     className="link inline-flex min-h-11 items-center gap-2 font-bold"
   >
     <ArrowLeft aria-hidden size={20} className="-mt-0.5 shrink-0" />
@@ -78,7 +84,13 @@ const AllProjects = () => (
 );
 
 /** The end of the page: the next project's object, framed, and the way back. */
-function NextProject({ project }: { project: ProjectData }) {
+function NextProject({
+  project,
+  from,
+}: {
+  project: ProjectData;
+  from: string;
+}) {
   const object = OBJECTS[project.id];
   return (
     <nav
@@ -88,7 +100,12 @@ function NextProject({ project }: { project: ProjectData }) {
       <div className="group relative flex flex-col gap-x-10 gap-y-6 sm:flex-row sm:items-center">
         {object && (
           <div className="frame sm:w-80 sm:shrink-0">
-            <div className="flex h-44 items-end justify-center overflow-hidden bg-wall">
+            <div
+              className={cn(
+                'flex h-44 items-end justify-center overflow-hidden',
+                object.lining,
+              )}
+            >
               <PixelScene
                 scene={object.scene}
                 width={object.w}
@@ -96,7 +113,7 @@ function NextProject({ project }: { project: ProjectData }) {
                 className={object.h > 20 ? 'h-40 w-auto' : 'h-24 w-auto'}
               />
             </div>
-            <div className="desk-edge" />
+            <div className="desk-edge shelf-edge" />
           </div>
         )}
         <div>
@@ -112,7 +129,7 @@ function NextProject({ project }: { project: ProjectData }) {
         </div>
       </div>
       <div className="shrink-0">
-        <AllProjects />
+        <AllProjects from={from} />
       </div>
     </nav>
   );
@@ -120,6 +137,7 @@ function NextProject({ project }: { project: ProjectData }) {
 
 export default function Project() {
   const project = find(useLocation().pathname);
+  const door = useDoor('/projects');
   if (!project) return null;
   const next = projects[(projects.indexOf(project) + 1) % projects.length];
 
@@ -134,8 +152,13 @@ export default function Project() {
     <article>
       <PageTop
         title={project.title}
-        back={<AllProjects />}
-        object={<DeskObject id={project.id} />}
+        back={<AllProjects from={project.id} />}
+        lined={{
+          className: OBJECTS[project.id]?.lining,
+          style: door.lining,
+          words: door.words,
+        }}
+        object={<DeskObject id={project.id} style={door.object} />}
       >
         <p className="lead mt-5">{project.summary}</p>
         <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -209,7 +232,7 @@ export default function Project() {
           </section>
         ))}
 
-        <NextProject project={next} />
+        <NextProject project={next} from={project.id} />
       </div>
     </article>
   );

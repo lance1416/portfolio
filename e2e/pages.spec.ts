@@ -119,6 +119,50 @@ test('each project on Home opens its own page, which leads to the next', async (
   await expect(page).toHaveURL('/projects/ctws');
 });
 
+test('a project opens out of its compartment, and goes back to its shelf', async ({
+  page,
+}) => {
+  await page.goto('/projects');
+  // How many times the compartment has opened or closed.
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    root.dataset.moves = '0';
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      transition.ready.then(() => {
+        const moved = document
+          .getAnimations()
+          .some(({ effect }) =>
+            (effect as KeyframeEffect).pseudoElement?.endsWith('group(lining)'),
+          );
+        if (moved) root.dataset.moves = `${Number(root.dataset.moves) + 1}`;
+      });
+      return transition;
+    };
+  });
+  const root = page.locator('html');
+  const evogami = page
+    .getByRole('main')
+    .getByRole('link', { name: 'Evogami', exact: true });
+
+  await evogami.click();
+  await expect(page).toHaveURL('/projects/evogami');
+  await expect(root).toHaveAttribute('data-moves', '1');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+  await page.getByRole('link', { name: 'All projects' }).first().click();
+  await expect(page).toHaveURL('/projects');
+  await expect(root).toHaveAttribute('data-moves', '2');
+  await expect(evogami).toBeInViewport();
+
+  // From the end of a page too, where its top is out of sight.
+  await evogami.click();
+  await page.getByRole('link', { name: 'All projects' }).last().click();
+  await expect(page).toHaveURL('/projects');
+  await expect(evogami).toBeInViewport();
+});
+
 test('Back returns to the same place on the page', async ({ page }) => {
   await page.goto('/');
   const link = page

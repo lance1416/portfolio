@@ -1,8 +1,15 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import {
+  type ComponentProps,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+} from 'react';
+import { Link, useLocation, useNavigationType } from 'react-router';
 import { PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
+import { ShelfLight } from '@/components/ShelfLight';
 import { type Project, projectPath, type SmallProject } from '@/data/projects';
+import { useDoor } from '@/hooks/useDoor';
 import { NAP_BOX, NAP_H, NAP_W, nap, wake } from '@/scene/nap';
 import { OBJECTS, type SceneObject } from '@/scene/objects';
 import { cn } from '@/utils/cn';
@@ -19,11 +26,15 @@ function OnShelf({
   scene,
   w,
   h,
+  style,
   children,
-}: Pick<SceneObject, 'scene' | 'w' | 'h'> & { children?: ReactNode }) {
+}: Pick<SceneObject, 'scene' | 'w' | 'h'> & {
+  style?: React.CSSProperties;
+  children?: ReactNode;
+}) {
   return (
     <div
-      style={{ '--w': w, '--h': h } as React.CSSProperties}
+      style={{ ...style, '--w': w, '--h': h } as React.CSSProperties}
       className={cn(
         'relative h-[calc(var(--h)*var(--k))] w-[calc(var(--w)*var(--k))]',
         scaleFor(w, h),
@@ -49,44 +60,82 @@ function Label({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * One compartment: what stands in it, over a shelf with a label. A lined one
- * is a project's, and has a light that comes on.
- */
+/** One compartment: what stands in it, over a shelf with a label. */
 function Compartment({
   children,
   label,
-  lining,
+  wall,
   className,
 }: {
   children?: ReactNode;
   label?: ReactNode;
-  lining?: string;
+  wall?: ComponentProps<'div'>;
   className?: string;
 }) {
   return (
     <li className={cn('group relative flex flex-col', className)}>
       <div
+        {...wall}
         className={cn(
           'relative flex h-28 items-end justify-center md:h-36 lg:h-48 xl:h-60',
-          lining ?? 'bg-lining-bare',
+          wall?.className ?? 'bg-lining-bare',
         )}
       >
-        {lining && (
-          <div className="absolute inset-0 bg-lining-lit opacity-0 transition-opacity duration-100 group-has-[a:hover,a:focus-visible]:opacity-50 dark:group-has-[a:hover,a:focus-visible]:opacity-35" />
-        )}
-        {/* The shadow under the shelf above, with the light in it. */}
-        <div className="absolute inset-x-0 top-0 flex h-2 justify-center bg-black/20 md:h-3">
-          {lining && (
-            <div className="h-1.5 w-1/2 bg-brass transition-colors duration-100 group-has-[a:hover,a:focus-visible]:bg-lamp-bright md:h-2" />
-          )}
-        </div>
         {children}
       </div>
       <div className="flex flex-1 flex-col border-t-6 border-cabinet-edge bg-cabinet py-2 md:border-t-8 md:py-3">
         {label && <Label>{label}</Label>}
       </div>
     </li>
+  );
+}
+
+/** A project's: lined, with a light that comes on, and the way into its page. */
+function ProjectCompartment({ project }: { project: Project }) {
+  const { id, title, kind, period } = project;
+  const object = OBJECTS[id];
+  const door = useDoor(projectPath(id));
+
+  // Back from the project's page: to its shelf, if that's further down.
+  const { state } = useLocation();
+  const isReturn = useNavigationType() === 'PUSH' && state?.from === id;
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!isReturn) return;
+    window.scrollTo(0, 0);
+    ref.current?.parentElement?.scrollIntoView({ block: 'nearest' });
+  }, [isReturn]);
+
+  return (
+    <Compartment
+      wall={{ ref, style: door.lining, className: object?.lining }}
+      label={
+        <>
+          <h3 className="text-lead leading-snug font-bold">
+            <Link
+              to={projectPath(id)}
+              viewTransition
+              className="decoration-2 underline-offset-4 outline-offset-1 group-hover:underline after:absolute after:inset-0"
+            >
+              {title}
+            </Link>
+          </h3>
+          <p className="meta">{kind}</p>
+          <p className="meta">{period}</p>
+        </>
+      }
+    >
+      <div className="absolute inset-0 bg-white opacity-0 transition-opacity duration-100 group-has-[a:hover,a:focus-visible]:opacity-50 dark:group-has-[a:hover,a:focus-visible]:opacity-20" />
+      <ShelfLight />
+      {object && (
+        <OnShelf
+          scene={object.scene}
+          w={object.w}
+          h={object.h}
+          style={door.object}
+        />
+      )}
+    </Compartment>
   );
 }
 
@@ -115,34 +164,9 @@ export function Cabinet({
       <div className="bg-cabinet px-2 md:px-3">
         <h2 className="sr-only">Main projects</h2>
         <ul className="grid grid-cols-1 gap-x-2 min-[18rem]:grid-cols-2 md:grid-cols-3 md:gap-x-3">
-          {projects.map((project) => {
-            const object = OBJECTS[project.id];
-            return (
-              <Compartment
-                key={project.id}
-                lining={object?.lining}
-                label={
-                  <>
-                    <h3 className="text-lead leading-snug font-bold">
-                      <Link
-                        to={projectPath(project.id)}
-                        viewTransition
-                        className="decoration-2 underline-offset-4 outline-offset-1 group-hover:underline after:absolute after:inset-0"
-                      >
-                        {project.title}
-                      </Link>
-                    </h3>
-                    <p className="meta">{project.kind}</p>
-                    <p className="meta">{project.period}</p>
-                  </>
-                }
-              >
-                {object && (
-                  <OnShelf scene={object.scene} w={object.w} h={object.h} />
-                )}
-              </Compartment>
-            );
-          })}
+          {projects.map((project) => (
+            <ProjectCompartment key={project.id} project={project} />
+          ))}
           <Compartment
             label={
               <>
