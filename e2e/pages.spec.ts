@@ -94,7 +94,10 @@ test('each project on Home opens its own page, which leads to the next', async (
 }) => {
   for (const [path, title] of Object.entries(PROJECTS)) {
     await page.goto('/');
-    await page.getByRole('link', { name: title, exact: true }).first().click();
+    await page
+      .getByRole('region', { name: 'Projects' })
+      .getByRole('link', { name: title, exact: true })
+      .click();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   }
@@ -120,4 +123,29 @@ test('Back returns to the same place on the page', async ({ page }) => {
   await page.goBack();
   await expect(page).toHaveURL('/projects');
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+});
+
+test('an object on the desk shows its project’s name, and opens it', async ({
+  page,
+  isMobile,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const desk = page.locator('main header');
+  for (const [path, title] of Object.entries(PROJECTS)) {
+    const link = desk.getByRole('link', { name: title, exact: true });
+    const name = link.getByText(title);
+    await expect(name).toHaveCSS('opacity', '0');
+    await link.focus();
+    await page.keyboard.press('Shift');
+    await expect(name).toHaveCSS('opacity', '1');
+    await link.blur();
+    if (!isMobile) {
+      await link.hover({ position: { x: 8, y: 40 } });
+      await expect(name).toHaveCSS('opacity', '1');
+    }
+    await link.click({ position: { x: 8, y: 40 } });
+    await expect(page).toHaveURL(path);
+    await page.goto('/');
+  }
 });

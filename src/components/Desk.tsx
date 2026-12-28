@@ -1,7 +1,7 @@
-import { useNavigate } from 'react-router';
-import { PetCat } from '@/components/PetCat';
+import { Link } from 'react-router';
+import { boxStyle, PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
-import { projectPath } from '@/data/projects';
+import { projectPath, projects } from '@/data/projects';
 import type { Box } from '@/scene/engine';
 import {
   BENCH_CAT_BOX,
@@ -21,13 +21,10 @@ import {
 } from '@/scene/workbench';
 import { cn } from '@/utils/cn';
 
-/** Which object is under a point of the desk, in scene pixels. */
-const objectAt = (objects: Placed[], x: number, y: number) =>
-  objects.find(
-    ({ box }) =>
-      x >= box.x && x < box.x + box.w && y >= box.y && y < box.y + box.h,
-  );
+const titleOf = (id: string) =>
+  projects.find((project) => project.id === id)?.title;
 
+/** A desk scene, with a link over each object that shows its project's name. */
 function Bench({
   objects,
   scene,
@@ -45,34 +42,8 @@ function Bench({
   cat: Box;
   className: string;
 }) {
-  const navigate = useNavigate();
-  const pick = (e: React.MouseEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return objectAt(
-      objects,
-      ((e.clientX - r.left) / r.width) * width,
-      ((e.clientY - r.top) / r.height) * height,
-    );
-  };
   return (
-    // A pointer shortcut: the project list below has the real links.
-    // biome-ignore lint/a11y/noStaticElementInteractions: see above
-    // biome-ignore lint/a11y/useKeyWithClickEvents: see above
-    <div
-      className={cn('relative', className)}
-      onMouseMove={(e) => {
-        const hit = pick(e);
-        e.currentTarget.style.cursor = hit ? 'pointer' : '';
-        raise(hit?.id ?? null);
-      }}
-      onMouseLeave={() => raise(null)}
-      onClick={(e) => {
-        const hit = pick(e);
-        const onCat = (e.target as Element).closest('button');
-        if (hit && !onCat)
-          navigate(projectPath(hit.id), { viewTransition: true });
-      }}
-    >
+    <div className={cn('relative', className)}>
       <PixelScene
         scene={scene}
         width={width}
@@ -80,6 +51,23 @@ function Bench({
         label={label}
         className="h-full w-full"
       />
+      {objects.map(({ id, box }) => (
+        <Link
+          key={id}
+          to={projectPath(id)}
+          viewTransition
+          onMouseEnter={() => raise(id)}
+          onMouseLeave={() => raise(null)}
+          onFocus={() => raise(id)}
+          onBlur={() => raise(null)}
+          style={boxStyle(box, width, height)}
+          className="group absolute"
+        >
+          <span className="absolute bottom-full left-0 pb-2 text-meta font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+            {titleOf(id)}
+          </span>
+        </Link>
+      ))}
       <PetCat box={cat} sceneW={width} sceneH={height} />
     </div>
   );
