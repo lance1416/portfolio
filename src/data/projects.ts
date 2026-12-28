@@ -242,7 +242,7 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
 
 export const projectPath = (id: string) => `/projects/${id}`;
 
-interface SmallProject {
+export interface SmallProject {
   title: string;
   year: string;
   description: string;

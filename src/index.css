@@ -33,6 +33,9 @@
   --color-on-lamp: #1b1e31;
   --color-wood-top: #c99a63;
   --color-wood-front: #a97c4b;
+  /* Inside the cabinet, and with its light on. */
+  --color-niche: #735434;
+  --color-niche-lit: #ca9b52;
 
   /* One type scale: phone sizes, stepping up at md in the classes below. */
   --text-meta: 0.9375rem;
@@ -80,6 +83,8 @@
     --color-rule: #3e4561;
     --color-wood-top: #a57a4c;
     --color-wood-front: #5c4129;
+    --color-niche: #432f1d;
+    --color-niche-lit: #a07b40;
     color-scheme: dark;
   }
 }
@@ -163,6 +168,11 @@
   /* The desk's edge, full width, wherever the wall meets the page. */
   .desk-edge {
     @apply h-9 border-t-12 border-wood-top bg-wood-front;
+  }
+
+  /* The cabinet stands right on the footer's desk. */
+  main:has(> .cabinet-page) + footer > :first-child {
+    display: none;
   }
 
   /* The 404's wall runs on behind the sleeping cat, down to the footer's desk. */

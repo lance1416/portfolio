@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAnimations } from '@/hooks/useAnimations';
-import type { SceneFactory } from '@/scene/engine';
+import type { Mood, SceneFactory } from '@/scene/engine';
 import { cn } from '@/utils/cn';
 
 /** Frames are drawn at most this often: it's pixel art. */
@@ -21,6 +21,7 @@ export function PixelScene({
   width,
   height,
   label,
+  mood,
   className,
 }: {
   /** A stable factory (module-level), or the scene restarts. */
@@ -28,6 +29,8 @@ export function PixelScene({
   width: number;
   height: number;
   label?: string;
+  /** For a scene whose background doesn't follow the theme. */
+  mood?: Mood;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -39,7 +42,7 @@ export function PixelScene({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const scene = create(ctx, isDark ? 'night' : 'dusk');
+    const scene = create(ctx, mood ?? (isDark ? 'night' : 'dusk'));
     for (let i = 0; i < OPENING * 20; i++) scene.update(1 / 20);
     scene.render();
     if (!playing) return;
@@ -64,7 +67,7 @@ export function PixelScene({
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [create, isDark, playing]);
+  }, [create, isDark, mood, playing]);
 
   return (
     <canvas

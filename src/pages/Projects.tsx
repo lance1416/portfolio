@@ -1,5 +1,4 @@
-import { PageTop } from '@/components/PageTop';
-import { ProjectRow } from '@/components/ProjectRow';
+import { Cabinet } from '@/components/Cabinet';
 import { projects, smallProjects } from '@/data/projects';
 import { pageMeta } from '@/utils/meta';
 
@@ -13,47 +12,15 @@ export const meta = () =>
 
 export default function Projects() {
   return (
-    <>
-      <PageTop title="Projects" />
-      <div className="container-page pt-6 md:pt-10">
-        <h2 className="sr-only">Main projects</h2>
-        <ul className="[&>li:first-child]:border-t-0">
-          {projects.map((project) => (
-            <ProjectRow key={project.id} project={project} />
-          ))}
-        </ul>
-
-        <section
-          aria-labelledby="smaller"
-          className="grid gap-x-8 gap-y-6 pt-16 md:grid-cols-12 md:pt-24"
-        >
-          <h2 id="smaller" className="heading-section md:col-span-4">
-            Smaller projects
-          </h2>
-          <ul className="md:col-span-8">
-            {smallProjects.map((p) => (
-              <li
-                key={p.title}
-                className="border-t border-rule py-7 first:border-t-0 first:pt-0 md:first:pt-1"
-              >
-                <h3 className="heading-item">{p.title}</h3>
-                <p className="meta mt-1">
-                  {p.year}, {p.stack.join(', ')}
-                </p>
-                <p className="mt-3 max-w-[60ch]">{p.description}</p>
-                {p.link && (
-                  <a
-                    href={p.link.url}
-                    className="link mt-1 inline-flex min-h-11 items-center"
-                  >
-                    {p.link.label}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+    <div className="cabinet-page bg-wall">
+      <div className="container-page pt-10 md:pt-16">
+        <h1 className="heading-page">Projects</h1>
+        <p className="lead mt-4 mb-8 md:mb-12">
+          The shelves hold projects with a story. Open a drawer for the smaller
+          ones.
+        </p>
+        <Cabinet projects={projects} smallProjects={smallProjects} />
       </div>
-    </>
+    </div>
   );
 }

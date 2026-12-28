@@ -107,22 +107,65 @@ test('each project on Home opens its own page, which leads to the next', async (
 });
 
 test('Back returns to the same place on the page', async ({ page }) => {
-  await page.goto('/projects');
-  const link = page.getByRole('link', { name: 'UofTinder' });
+  await page.goto('/');
+  const link = page
+    .getByRole('region', { name: 'Projects' })
+    .getByRole('link', { name: 'Evogami' });
   await link.scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => scrollY);
-  expect(before).toBeGreaterThan(200);
-  await page
-    .getByRole('link', { name: 'Evogami', exact: true })
-    .first()
-    .click();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+  await link.click();
   await expect(page).toHaveURL('/projects/evogami');
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-  const left = await page.evaluate(() => history.length);
-  expect(left).toBeGreaterThan(1);
   await page.goBack();
-  await expect(page).toHaveURL('/projects');
+  await expect(page).toHaveURL('/');
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
+});
+
+test('the cabinet has every project, and its drawers open', async ({
+  page,
+}) => {
+  await page.goto('/projects');
+  const main = page.getByRole('main');
+  const code = main.getByRole('link', { name: 'View UofTinder code' });
+  await expect(code).toBeHidden();
+  await main.getByRole('heading', { name: 'UofTinder' }).click();
+  await expect(code).toBeVisible();
+  for (const [path, title] of Object.entries(PROJECTS))
+    await expect(
+      main.getByRole('link', { name: title, exact: true }),
+    ).toHaveAttribute('href', path);
+  await main.getByRole('link', { name: 'KidneyOS', exact: true }).click();
+  await expect(page).toHaveURL('/projects/kidneyos');
+});
+
+test('the cat hides in seven places, then moves into the footer', async ({
+  page,
+}) => {
+  const footerCat = page
+    .locator('footer')
+    .getByRole('button', { name: 'Pet the cat' });
+  const places = [
+    '/',
+    '/projects',
+    '/projects/ctws',
+    '/projects/kidneyos',
+    '/projects/evogami',
+    '/research',
+    '/nope',
+  ];
+  for (const [i, path] of places.entries()) {
+    await page.goto(path);
+    await expect(footerCat).toHaveCount(0);
+    await page
+      .getByRole('main')
+      .getByRole('button', { name: 'Pet the cat' })
+      .click();
+    await expect(
+      page.getByText(`You found Yuyuan: ${i + 1} of 7 found.`),
+    ).toBeAttached();
+  }
+  await page.goto('/research');
+  await expect(footerCat).toBeVisible();
 });
 
 test('an object on the desk shows its project’s name, and opens it', async ({
