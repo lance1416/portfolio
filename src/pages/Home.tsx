@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Desk } from '@/components/Desk';
-import { ProjectRow } from '@/components/ProjectRow';
+import { ProjectGallery } from '@/components/ProjectFrame';
 import { experienceData } from '@/data/experience';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
@@ -74,12 +74,8 @@ export default function Home() {
         <h2 id="projects" className="heading-section mb-6 md:mb-8">
           Projects
         </h2>
-        <ul>
-          {projects.map((project) => (
-            <ProjectRow key={project.id} project={project} compact />
-          ))}
-        </ul>
-        <p className="border-t border-rule pt-6">
+        <ProjectGallery projects={projects} />
+        <p className="mt-12">
           <Link
             to="/projects"
             viewTransition

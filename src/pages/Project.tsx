@@ -111,7 +111,7 @@ export default function Project() {
               image={project.image}
               sizes="(min-width: 1248px) 1152px, 92vw"
               eager
-              className="h-auto w-full"
+              className="h-auto w-full border border-rule"
             />
           ) : (
             <StorageStack />

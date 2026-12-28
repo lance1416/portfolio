@@ -16,6 +16,7 @@ import {
   UC_W,
   universityCollege,
 } from '@/scene/universityCollege';
+import { cn } from '@/utils/cn';
 import { pageMeta } from '@/utils/meta';
 
 export const meta = () =>
@@ -26,10 +27,13 @@ export const meta = () =>
     path: '/research',
   });
 
-/** Each university at 6×. */
+/** At 4× and up to 10×, whole numbers all the way. */
+const SIZE =
+  'h-32 w-52 min-[22.5rem]:h-40 min-[22.5rem]:w-65 min-[24.375rem]:h-48 min-[24.375rem]:w-78 md:h-40 md:w-65 lg:h-64 lg:w-104 xl:h-80 xl:w-130';
+
 const SCENES: Record<string, React.ReactNode> = {
   oxford: (
-    <div className="relative h-48 w-78">
+    <div className={cn('relative', SIZE)}>
       <PixelScene
         scene={radcliffe}
         width={RADCLIFFE_W}
@@ -51,7 +55,7 @@ const SCENES: Record<string, React.ReactNode> = {
       width={UC_W}
       height={UC_H}
       label={UC_LABEL}
-      className="h-48 w-78"
+      className={SIZE}
     />
   ),
 };
@@ -87,21 +91,14 @@ export default function Research() {
           <h2 id="education" className="heading-section">
             Education
           </h2>
-          <ul className="mt-6 md:mt-8">
+          <ul className="mt-8 grid gap-x-8 gap-y-12 md:grid-cols-2">
             {educationData.map((item) => (
-              <li
-                key={item.id}
-                className="grid gap-x-8 gap-y-6 border-t border-rule py-8 md:grid-cols-12 md:py-10"
-              >
-                <div className="md:col-span-7">
-                  <h3 className="heading-item">{item.institution}</h3>
-                  <p className="mt-1 font-bold">{item.degree}</p>
-                  <p className="meta mt-1">{item.period}</p>
-                  <p className="mt-4 max-w-[60ch]">{item.details}</p>
-                </div>
-                <div className="overflow-hidden md:col-span-5 md:justify-self-end">
-                  {SCENES[item.id]}
-                </div>
+              <li key={item.id}>
+                <div className="frame w-fit">{SCENES[item.id]}</div>
+                <h3 className="heading-item mt-5">{item.institution}</h3>
+                <p className="mt-1 font-bold">{item.degree}</p>
+                <p className="meta mt-1">{item.period}</p>
+                <p className="mt-3 max-w-[52ch]">{item.details}</p>
               </li>
             ))}
           </ul>

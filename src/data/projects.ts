@@ -24,6 +24,8 @@ export interface Project {
   title: string;
   /** What it is, in a few words. */
   kind: string;
+  /** The summary, cut short for Home. */
+  blurb: string;
   /** What was done and what came of it, in a sentence or two. */
   summary: string;
   role: string;
@@ -37,11 +39,17 @@ export interface Project {
   sections: CaseSection[];
 }
 
+/**
+ * Best first: the first four hang on Home, and all of them stand in the
+ * cabinet. Each needs an object too, in `src/scene/objects.ts`.
+ */
 export const projects: Project[] = [
   {
     id: 'iqbank',
     title: 'IQBank',
     kind: 'Course study platform',
+    blurb:
+      'A platform where students work through past exam questions and discuss them. I co-founded it and lead its team. It has 379 users.',
     summary:
       'A platform where students work through past exam questions and discuss them. I co-founded it, lead its development team and am its largest code contributor. It has 379 users.',
     role: 'Co-founder and development lead',
@@ -94,6 +102,8 @@ export const projects: Project[] = [
     id: 'ctws',
     title: 'CTWS',
     kind: 'Self-hosted personal workspace',
+    blurb:
+      'Tasks, meetings, people, notes and reading that all link to each other. I’ve shipped more than 50 releases in under three months.',
     summary:
       'A workspace for one person, where tasks, meetings, people, notes and reading all link to each other. I designed and built all of it, and shipped more than 50 releases in under three months.',
     role: 'Sole developer',
@@ -161,6 +171,8 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
     id: 'kidneyos',
     title: 'KidneyOS',
     kind: 'Teaching operating system in Rust',
+    blurb:
+      'A kernel written from scratch. I was the main author of its storage code and wrote its keyboard driver.',
     summary:
       'A kernel written from scratch in Rust for teaching operating systems. I was the main author of its storage code and wrote its keyboard driver. In 2026 I came back to add tests that run inside the kernel.',
     role: 'Storage and driver author',
@@ -205,6 +217,8 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
     id: 'evogami',
     title: 'Evogami',
     kind: '3D puzzle platformer',
+    blurb:
+      'A game about a sheet of paper that folds itself into other shapes. I led the programming on a team of 12.',
     summary:
       'An original game about a sheet of paper that folds itself into a frog, a crab and a ninja star, made by a team of 12 across two schools. I led the programming and wrote over 90% of its C# code.',
     role: 'Programming lead',

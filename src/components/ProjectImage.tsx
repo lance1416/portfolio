@@ -1,10 +1,9 @@
 import { useViewTransitionState } from 'react-router';
 import { type ProjectImage as Image, projectPath } from '@/data/projects';
-import { cn } from '@/utils/cn';
 
 /**
  * A project's screenshot, from the narrowest file that's sharp enough. On the
- * way between its row and its page it's named, so the browser moves one to
+ * way between Home and its page it's named, so the browser moves one to
  * the other instead of crossfading.
  */
 export function ProjectImage({
@@ -34,7 +33,7 @@ export function ProjectImage({
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       style={{ viewTransitionName: travelling ? 'project-image' : undefined }}
-      className={cn('border border-rule', className)}
+      className={className}
     />
   );
 }

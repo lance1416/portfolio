@@ -170,6 +170,11 @@
     @apply h-9 border-t-12 border-wood-top bg-wood-front;
   }
 
+  /* A picture frame, in the desk's wood. */
+  .frame {
+    @apply border-8 border-wood-top bg-wood-front p-1 outline-3 outline-wood-front md:border-12;
+  }
+
   /* The cabinet stands right on the footer's desk. */
   main:has(> .cabinet-page) + footer > :first-child {
     display: none;
@@ -192,7 +197,7 @@
 
 /*
  * Page changes: a quick crossfade; a project's screenshot travels between its
- * row and its page (see ProjectImage). Nothing on a page ever starts hidden.
+ * frame on Home and its page (see ProjectImage). Nothing on a page ever starts hidden.
  */
 ::view-transition-old(root),
 ::view-transition-new(root) {
