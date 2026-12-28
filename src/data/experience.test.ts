@@ -6,7 +6,6 @@ const role = (start: string, end?: string): ExperienceItem => ({
   id: 'test',
   role: 'Role',
   company: 'Company',
-  label: 'Label',
   start,
   end,
   description: ['Lead'],

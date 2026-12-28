@@ -64,6 +64,18 @@ export function px(ctx: Ctx, x: number, y: number, color: string) {
   ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
 }
 
+export function rect(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string,
+) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+
 /**
  * A smooth vertical gradient through `colors` over rows y0…y1: one solid
  * colour per row, blended between the stops (no dithering, no speckle).

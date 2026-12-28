@@ -5,7 +5,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 // Vitest runs without globals, so Testing Library can't register its own cleanup.
 afterEach(() => {
   cleanup();
-  document.body.style.overflow = '';
+  localStorage.clear();
 });
 
 // ─── Browser APIs jsdom doesn't implement ────────────────────────────────────
@@ -27,9 +27,18 @@ beforeEach(() => {
   /** No canvas backend: jsdom logs "Not implemented" on getContext. */
   HTMLCanvasElement.prototype.getContext = vi.fn(() => null);
   Element.prototype.scrollIntoView = vi.fn();
+  /** No modal dialogs either: just the open state and the close event. */
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    if (!this.open) return;
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
 });
 
-/** Observers used by Motion's whileInView; never fire. */
+/** Never fires. */
 class NoopObserver {
   observe() {}
   unobserve() {}

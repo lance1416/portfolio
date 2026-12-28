@@ -1,46 +1,41 @@
 import {
   createContext,
   type ReactNode,
-  useCallback,
   useContext,
   useEffect,
   useState,
 } from 'react';
-
-interface CommandPaletteContextType {
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-  toggle: () => void;
-}
+import { useTerminal } from '@/context/TerminalContext';
 
 const CommandPaletteContext = createContext<
-  CommandPaletteContextType | undefined
+  { isOpen: boolean; open: () => void; close: () => void } | undefined
 >(undefined);
 
+/** The search dialog's state, and its ⌘K / Ctrl+K shortcut. */
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const { isTerminal } = useTerminal();
 
-  const open = useCallback(() => setIsOpen(true), []);
-  const close = useCallback(() => setIsOpen(false), []);
-  const toggle = useCallback(() => setIsOpen((prev) => !prev), []);
-
-  // Global ⌘K / Ctrl+K to toggle, Escape to close.
   useEffect(() => {
+    // The terminal replaces the page, dialog included.
+    if (isTerminal) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        toggle();
-      } else if (e.key === 'Escape') {
-        close();
-      }
+      if (e.key.toLowerCase() !== 'k' || !(e.metaKey || e.ctrlKey)) return;
+      e.preventDefault();
+      setIsOpen((prev) => !prev);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [toggle, close]);
+  }, [isTerminal]);
 
   return (
-    <CommandPaletteContext.Provider value={{ isOpen, open, close, toggle }}>
+    <CommandPaletteContext.Provider
+      value={{
+        isOpen,
+        open: () => setIsOpen(true),
+        close: () => setIsOpen(false),
+      }}
+    >
       {children}
     </CommandPaletteContext.Provider>
   );
@@ -48,10 +43,9 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
 
 export function useCommandPalette() {
   const context = useContext(CommandPaletteContext);
-  if (context === undefined) {
+  if (context === undefined)
     throw new Error(
       'useCommandPalette must be used within a CommandPaletteProvider',
     );
-  }
   return context;
 }

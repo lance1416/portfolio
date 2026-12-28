@@ -1,36 +1,39 @@
 import type { MetaDescriptor } from 'react-router';
 import { profile } from '@/data/profile';
 
-const ORIGIN = 'https://www.lance1416.com';
-const IMAGE = `${ORIGIN}/og-image.png`;
-
-/** A page's whole <head>: React Router does not merge a parent route's meta. */
+/** Every page's title, description, canonical address and link preview. */
 export function pageMeta({
   title,
   description,
   path,
+  image = 'home',
 }: {
-  title?: string;
+  title: string;
   description: string;
-  /** Omit for pages that shouldn't be indexed. */
+  /** Omit on pages that shouldn't be indexed. */
   path?: string;
+  /** `public/og/${image}.png` */
+  image?: string;
 }): MetaDescriptor[] {
-  const fullTitle = title
-    ? `${title} | ${profile.name}`
-    : `${profile.name} | ${profile.role}`;
-  return [
-    { title: fullTitle },
+  const tags: MetaDescriptor[] = [
+    { title },
     { name: 'description', content: description },
+  ];
+  if (path === undefined) {
+    return [...tags, { name: 'robots', content: 'noindex' }];
+  }
+  const url = `${profile.siteUrl}${path}`;
+  return [
+    ...tags,
+    { tagName: 'link', rel: 'canonical', href: url },
     { property: 'og:type', content: 'website' },
-    { property: 'og:title', content: fullTitle },
+    { property: 'og:site_name', content: profile.name },
+    { property: 'og:url', content: url },
+    { property: 'og:title', content: title },
     { property: 'og:description', content: description },
-    { property: 'og:image', content: IMAGE },
+    { property: 'og:image', content: `${profile.siteUrl}/og/${image}.png` },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
     { name: 'twitter:card', content: 'summary_large_image' },
-    ...(path === undefined
-      ? [{ name: 'robots', content: 'noindex' }]
-      : [
-          { property: 'og:url', content: ORIGIN + path },
-          { tagName: 'link', rel: 'canonical', href: ORIGIN + path },
-        ]),
   ];
 }

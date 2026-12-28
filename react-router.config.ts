@@ -1,9 +1,26 @@
-import { cp, readdir, rename, rm, rmdir } from 'node:fs/promises';
+import { cp, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import type { Config } from '@react-router/dev/config';
+import { profile } from './src/data/profile.ts';
+import { projects } from './src/data/projects.ts';
 
 /** Every page with an address; `/404` renders the catch-all route. */
-const PAGES = ['/', '/experience', '/projects', '/research', '/404'];
+const PAGES = [
+  '/',
+  '/projects',
+  ...projects.map(({ id }) => `/projects/${id}`),
+  '/experience',
+  '/research',
+  '/404',
+];
+
+const sitemap = () => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${PAGES.filter((page) => page !== '/404')
+  .map((page) => `  <url><loc>${profile.siteUrl}${page}</loc></url>`)
+  .join('\n')}
+</urlset>
+`;
 
 export default {
   appDirectory: 'src',
@@ -18,12 +35,16 @@ export default {
     const dist = path.resolve('dist');
     await rm(dist, { recursive: true, force: true });
     await cp(client, dist, { recursive: true });
-    for (const page of PAGES.filter((page) => page !== '/')) {
+    // Backwards, so /projects/iqbank has moved before /projects is dealt with.
+    for (const page of PAGES.slice(1).reverse()) {
       const nested = path.join(dist, page);
       await rename(path.join(nested, 'index.html'), `${nested}.html`);
-      // Keep a folder that also holds public files (public/projects).
-      if ((await readdir(nested)).length === 0) await rmdir(nested);
+      // /projects keeps its folder, which holds the project pages.
+      await rmdir(nested).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== 'ENOTEMPTY') throw error;
+      });
     }
     await rm(path.join(dist, '__spa-fallback.html'), { force: true });
+    await writeFile(path.join(dist, 'sitemap.xml'), sitemap());
   },
 } satisfies Config;

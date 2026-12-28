@@ -1,43 +1,86 @@
-import { motion } from 'motion/react';
-import { ExperienceEntry } from '@/components/ExperienceEntry';
+import { Link } from 'react-router';
 import { ExperienceTimeline } from '@/components/ExperienceTimeline';
-import { LateDesk } from '@/components/LateDesk';
-import { Page } from '@/components/Page';
-import { PageHeader } from '@/components/PageHeader';
-import { experienceData } from '@/data/experience';
+import { PageTop } from '@/components/PageTop';
+import { experienceData, roleSpan } from '@/data/experience';
+import { profile } from '@/data/profile';
+import { projectPath } from '@/data/projects';
+import { useNow } from '@/hooks/useNow';
 import { pageMeta } from '@/utils/meta';
-import { fadeUp } from '@/utils/variants';
-
-// The first role that's still going (no end date).
-const current = experienceData.find((job) => !job.end);
+import { formatDuration, formatPeriod } from '@/utils/months';
 
 export const meta = () =>
   pageMeta({
-    title: 'Experience',
+    title: 'Experience of Sinan Li, software engineer',
     description:
-      'Where Sinan Li has worked: a study platform, an AI research startup and the University of Toronto.',
+      'Leading the team of 10+ developers behind IQBank, verification code at an AI research startup, and teaching web development at the University of Toronto.',
     path: '/experience',
   });
 
 export default function Experience() {
+  const now = useNow();
   return (
-    <Page>
-      <PageHeader chapter="§ 01" title="Experience" />
+    <>
+      <PageTop title="Experience">
+        <a href={profile.resumeUrl} className="btn mt-7">
+          Download résumé
+        </a>
+      </PageTop>
 
-      <motion.div variants={fadeUp}>
-        <ExperienceTimeline jobs={experienceData} />
-      </motion.div>
+      <div className="container-page pt-12 md:pt-16">
+        <ExperienceTimeline jobs={experienceData} now={now} />
 
-      <div className="mt-12">
-        {experienceData.map((job) => (
-          <ExperienceEntry
-            key={job.id}
-            job={job}
-            // The cat keeps the current role company, late at its desk.
-            rail={job.id === current?.id && <LateDesk />}
-          />
-        ))}
+        <ol>
+          {experienceData.map((job) => {
+            const [lead, ...bullets] = job.description;
+            return (
+              <li
+                key={job.id}
+                id={job.id}
+                className="grid gap-x-8 gap-y-4 border-t border-rule py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:py-14 md:first:border-t md:first:pt-14"
+              >
+                <div className="md:col-span-3">
+                  <p className="font-bold">
+                    {formatPeriod(job.start, job.end)}
+                  </p>
+                  <p className="meta">
+                    {formatDuration(roleSpan(job, now).months)}
+                  </p>
+                </div>
+                <div className="md:col-span-9">
+                  <h2 className="heading-section">{job.company}</h2>
+                  <p className="mt-1 font-bold">{job.role}</p>
+                  <p className="lead mt-5 max-w-[60ch]">{lead}</p>
+                  <ul className="mt-4 max-w-[65ch] list-disc space-y-2 pl-5 marker:text-control">
+                    {bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                  <p className="meta mt-5">{job.skills.join(', ')}</p>
+                  <p className="mt-2 flex flex-wrap gap-x-7">
+                    {job.project && (
+                      <Link
+                        to={projectPath(job.project)}
+                        viewTransition
+                        className="link inline-flex min-h-11 items-center font-bold"
+                      >
+                        Read about my work on {job.company}
+                      </Link>
+                    )}
+                    {job.link && (
+                      <a
+                        href={job.link}
+                        className="link inline-flex min-h-11 items-center"
+                      >
+                        Visit {job.company}
+                      </a>
+                    )}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
-    </Page>
+    </>
   );
 }

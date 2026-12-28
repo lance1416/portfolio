@@ -6,6 +6,7 @@ import {
   useState,
 } from 'react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { readStored, writeStored } from '@/utils/storage';
 
 type Theme = 'dark' | 'light' | 'system';
 
@@ -31,7 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const isDark = theme === 'dark' || (theme !== 'light' && systemDark);
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = readStored(STORAGE_KEY);
     setThemeState(saved === 'dark' || saved === 'light' ? saved : 'system');
   }, []);
 
@@ -42,7 +43,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme, isDark]);
 
   const setTheme = (next: Theme) => {
-    localStorage.setItem(STORAGE_KEY, next);
+    writeStored(STORAGE_KEY, next);
     setThemeState(next);
   };
   const toggleTheme = () => setTheme(isDark ? 'light' : 'dark');

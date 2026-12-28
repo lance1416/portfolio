@@ -1,121 +1,53 @@
-import { act, fireEvent, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { profile } from '@/data/profile';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/test/render';
 import { CommandPalette } from './CommandPalette';
 
-const openPalette = () =>
+const toggle = () =>
   act(() => {
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
   });
-
-const input = () => screen.getByPlaceholderText('Type a command or search…');
+const input = () => screen.getByRole('combobox');
+const names = () => screen.getAllByRole('option').map((o) => o.textContent);
 const location = () => screen.getByTestId('location').textContent;
-// The palette locks page scroll exactly while it's open, which is observable
-// immediately, unlike DOM removal after the exit animation.
-const isOpen = () => document.body.style.overflow === 'hidden';
 
-function mockClipboard(writeText: () => Promise<void>) {
-  Object.defineProperty(navigator, 'clipboard', {
-    configurable: true,
-    value: { writeText: vi.fn(writeText) },
-  });
+function setup() {
+  renderWithProviders(<CommandPalette />);
+  toggle();
+  return userEvent.setup();
 }
 
 describe('CommandPalette', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it('opens with Ctrl+K and closes with Escape', () => {
-    renderWithProviders(<CommandPalette />);
-    expect(isOpen()).toBe(false);
-
-    openPalette();
-    expect(input()).toBeInTheDocument();
-    expect(isOpen()).toBe(true);
-
-    act(() => {
-      fireEvent.keyDown(document, { key: 'Escape' });
-    });
-    expect(isOpen()).toBe(false);
+  it('opens and closes with Ctrl+K', () => {
+    setup();
+    expect(screen.getByRole('dialog', { name: 'Search' })).toBeVisible();
+    toggle();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('filters actions by name', () => {
-    renderWithProviders(<CommandPalette />);
-    openPalette();
-
-    fireEvent.change(input(), { target: { value: 'proj' } });
-
-    const items = screen.getAllByRole('button', { name: /^Go to/ });
-    expect(items.map((item) => item.textContent)).toEqual(['Go to Projects']);
+  it('finds a project by what it was built with', async () => {
+    const user = setup();
+    await user.type(input(), 'rust');
+    expect(names()).toEqual(['KidneyOS']);
   });
 
-  it('runs the highlighted action with the arrow keys and Enter', () => {
-    renderWithProviders(<CommandPalette />);
-    openPalette();
-
-    // Items: Home, Experience, …; move from Home to Experience.
-    fireEvent.keyDown(input(), { key: 'ArrowDown' });
-    fireEvent.keyDown(input(), { key: 'Enter' });
-
-    expect(location()).toBe('/experience');
-    expect(isOpen()).toBe(false);
+  it('goes to the option chosen with the arrow keys and Enter', async () => {
+    const user = setup();
+    await user.type(input(), '{ArrowDown}');
+    const selected = screen.getByRole('option', { selected: true });
+    expect(input()).toHaveAttribute('aria-activedescendant', selected.id);
+    await user.keyboard('{Enter}');
+    expect(location()).toBe('/projects');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('shows the copied state, then closes on its own', async () => {
-    mockClipboard(() => Promise.resolve());
-    renderWithProviders(<CommandPalette />);
-    openPalette();
-
-    await act(async () => {
-      fireEvent.click(screen.getByText('Copy email address'));
-    });
-
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(profile.email);
-    expect(screen.getByText('Email copied')).toBeInTheDocument();
-    expect(isOpen()).toBe(true);
-
-    act(() => {
-      vi.advanceTimersByTime(1500);
-    });
-    expect(isOpen()).toBe(false);
-  });
-
-  it('does not let a pending auto-close shut a reopened palette', async () => {
-    mockClipboard(() => Promise.resolve());
-    renderWithProviders(<CommandPalette />);
-    openPalette();
-    await act(async () => {
-      fireEvent.click(screen.getByText('Copy email address'));
-    });
-
-    // Close early, reopen, then let the old timer's deadline pass.
-    act(() => {
-      fireEvent.keyDown(document, { key: 'Escape' });
-    });
-    openPalette();
-    act(() => {
-      vi.advanceTimersByTime(1500);
-    });
-
-    expect(isOpen()).toBe(true);
-    expect(screen.getByText('Copy email address')).toBeInTheDocument();
-  });
-
-  it('does not claim success when the clipboard is unavailable', async () => {
-    mockClipboard(() => Promise.reject(new DOMException('denied')));
-    renderWithProviders(<CommandPalette />);
-    openPalette();
-
-    await act(async () => {
-      fireEvent.click(screen.getByText('Copy email address'));
-    });
-
-    expect(screen.queryByText('Email copied')).not.toBeInTheDocument();
-    expect(isOpen()).toBe(false);
+  it('says when nothing matches, and Enter then does nothing', async () => {
+    const user = setup();
+    await user.type(input(), 'zzz{Enter}');
+    expect(
+      within(screen.getByRole('dialog')).getByRole('status'),
+    ).toHaveTextContent('Nothing matches');
+    expect(location()).toBe('/');
   });
 });

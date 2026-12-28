@@ -1,6 +1,6 @@
 import { experienceData } from '@/data/experience';
 import { profile } from '@/data/profile';
-import { projectsData } from '@/data/projects';
+import { projects } from '@/data/projects';
 import { awardsData, dissertationData, educationData } from '@/data/research';
 import { formatPeriod } from '@/utils/months';
 
@@ -56,14 +56,16 @@ export const ROOT = dir('/', {
   'projects/': dir(
     '/projects',
     byId(
-      projectsData,
-      ({ title, subtitle, year, links, description, skills }) => ({
+      projects,
+      ({ title, kind, summary, role, team, period, stack, links }) => ({
         title,
-        subtitle,
-        year,
-        links: links?.map((l) => l.url),
-        description,
-        skills,
+        kind,
+        summary,
+        role,
+        team,
+        period,
+        stack,
+        links: links.map((l) => l.url),
       }),
     ),
   ),
@@ -83,7 +85,6 @@ export const ROOT = dir('/', {
     name: profile.name,
     role: profile.role,
     location: profile.location,
-    status: profile.status,
     email: profile.email,
     links: profile.links,
   }),

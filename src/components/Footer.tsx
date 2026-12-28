@@ -1,85 +1,79 @@
-import { lazy, Suspense } from 'react';
-import { FaEnvelope, FaGithub, FaLinkedin } from 'react-icons/fa6';
-import { CatPaws } from '@/components/CatPaws';
-import { PAGE_COLUMN } from '@/components/Page';
+import { PetCat } from '@/components/PetCat';
+import { PixelScene } from '@/components/PixelScene';
+import { useCommandPalette } from '@/context/CommandPaletteContext';
+import { useTerminal } from '@/context/TerminalContext';
 import { profile } from '@/data/profile';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { CAT_SPOTS, useCatsFound } from '@/utils/cats';
-import { cn } from '@/utils/cn';
-import { useOneScreen } from '@/utils/oneScreen';
+import { NAP_H, NAP_W, nap, wake } from '@/scene/nap';
 
-// Only once every hiding place is found, so it loads on demand.
-const NappingCat = lazy(() => import('@/components/NappingCat'));
+const item =
+  'inline-flex min-h-11 cursor-pointer items-center font-bold underline decoration-1 underline-offset-4 hover:decoration-2';
 
-/** Mirrors the floating dock's visibility (`sm:flex short:hidden`). */
-const DOCK_SHOWN = '(min-width: 640px) and (min-height: 481px)';
-
-const SOCIAL_LINKS = [
-  { label: 'GitHub', href: profile.links.github, icon: FaGithub, ext: true },
-  {
-    label: 'LinkedIn',
-    href: profile.links.linkedin,
-    icon: FaLinkedin,
-    ext: true,
-  },
-  {
-    label: 'Email',
-    href: `mailto:${profile.email}`,
-    icon: FaEnvelope,
-    ext: false,
-  },
-];
-
+/** Contact, with the cat asleep on its top edge. */
 export function Footer() {
-  const found = useCatsFound();
-  const hasDock = useMediaQuery(DOCK_SHOWN);
-  // Where there's no dock to nap on, the cat naps here.
-  const napsHere = found.length === CAT_SPOTS.length && !hasDock;
-  // On a one-screen page (the Projects ring) there's no "below the page":
-  // the footer becomes a slim row in the dock's band, the dock between its
-  // two halves (64px tall, 24px up, like the dock).
-  const oneScreen = useOneScreen();
-
+  const { open } = useCommandPalette();
+  const { openTerminal } = useTerminal();
   return (
-    <footer
-      className={
-        oneScreen
-          ? 'pointer-events-none fixed inset-x-0 bottom-6 z-40 h-16'
-          : 'mt-auto border-t border-zinc-200 py-10 dark:border-zinc-800'
-      }
-    >
-      <div
-        className={cn(
-          PAGE_COLUMN,
-          'flex flex-col items-center justify-between gap-6 sm:flex-row',
-          oneScreen && 'h-full [&>*]:pointer-events-auto',
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-            © {new Date().getFullYear()} {profile.name}
-          </p>
-          <CatPaws />
-          {napsHere && (
-            <Suspense fallback={null}>
-              <NappingCat className="relative -my-4" />
-            </Suspense>
-          )}
+    <footer className="no-print">
+      <div className="container-page pt-24 md:pt-32">
+        <div className="relative ml-auto h-14 w-17">
+          <PixelScene
+            scene={nap}
+            width={NAP_W}
+            height={NAP_H}
+            className="h-14 w-17"
+          />
+          <PetCat
+            box={{ x: 0, y: 4, w: NAP_W - 4, h: NAP_H - 4 }}
+            sceneW={NAP_W}
+            sceneH={NAP_H}
+            onPet={wake}
+          />
         </div>
-
-        {/* 40x40 hit areas: -m-3 cancels the box padding so the visible row keeps its bounds; gap-0 keeps centers 40px apart (adjacent, never overlapping) */}
-        <div className="-m-3 flex items-center">
-          {SOCIAL_LINKS.map(({ label, href, icon: Icon, ext }) => (
+      </div>
+      <div className="desk-edge" />
+      <div className="bg-wall">
+        <div className="container-page py-12 md:py-16">
+          <h2 className="heading-section">Get in touch</h2>
+          <p className="mt-4">
             <a
-              key={label}
-              href={href}
-              {...(ext && { target: '_blank', rel: 'noopener noreferrer' })}
-              className="flex h-10 w-10 items-center justify-center text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-              aria-label={label}
+              href={`mailto:${profile.email}`}
+              className="link inline-block py-1 text-lead font-bold break-all md:text-2xl"
             >
-              <Icon className="h-4 w-4" />
+              {profile.email}
             </a>
-          ))}
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-x-7">
+            <li>
+              <a href={profile.links.github} className={item}>
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href={profile.links.linkedin} className={item}>
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a href={profile.resumeUrl} className={item}>
+                Résumé
+              </a>
+            </li>
+            <li>
+              <button type="button" onClick={open} className={item}>
+                Search
+              </button>
+            </li>
+            <li>
+              <button
+                id="open-terminal"
+                type="button"
+                onClick={openTerminal}
+                className={item}
+              >
+                Open the terminal
+              </button>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

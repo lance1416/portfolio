@@ -1,325 +1,186 @@
 @import "tailwindcss";
 
-/*
- * Metric-matched fallbacks for the self-hosted fonts: local fonts scaled to
- * the web fonts' widths and line metrics, so text doesn't reflow (layout
- * shift) when the web font swaps in. Values from @capsizecss/metrics +
- * createFontStack; regenerate if a font changes.
- */
-@font-face {
-  font-family: "Inter Fallback";
-  src: local("Arial"), local("ArialMT");
-  ascent-override: 90.4365%;
-  descent-override: 22.518%;
-  line-gap-override: 0%;
-  size-adjust: 107.1194%;
-}
-
-@font-face {
-  font-family: "Playfair Display Fallback";
-  src: local("Georgia");
-  ascent-override: 106.716%;
-  descent-override: 24.7558%;
-  size-adjust: 101.3906%;
-}
-
-@font-face {
-  font-family: "JetBrains Mono Fallback";
-  src: local("Courier New"), local("CourierNewPSMT");
-  ascent-override: 102.0166%;
-  descent-override: 30.0049%;
-  size-adjust: 99.9837%;
-}
-
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Short screens, i.e. phones on their side: tighter chrome so content shows. */
-@custom-variant short (@media (max-height: 480px));
+/*
+ * Overpass's local stand-in, scaled to its widths and line metrics so text
+ * doesn't move when the web font arrives.
+ */
+@font-face {
+  font-family: "Overpass Fallback";
+  src: local("Arial"), local("ArialMT");
+  ascent-override: 87.04%;
+  descent-override: 37.75%;
+  line-gap-override: 0%;
+  size-adjust: 101.45%;
+}
 
 @theme {
-  --font-display:
-    "Playfair Display Variable", "Playfair Display Fallback", Georgia,
-    "Times New Roman", serif;
-  --font-sans:
-    "Inter Variable", "Inter Fallback", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono Fallback", "SF Mono",
-    "Fira Code", ui-monospace, monospace;
+  --font-sans: "Overpass Variable", "Overpass Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
 
-  /* Quantum indigo — derived from Oxford blue, calibrated for screen */
-  --color-accent: oklch(42% 0.22 268);
-  --color-accent-muted: oklch(72% 0.14 268);
-  --color-accent-subtle: oklch(97% 0.03 268);
+  /* The wall above the desk, and the page below it. Dark values are in .dark. */
+  --color-wall: #dce6ec;
+  --color-page: #ffffff;
+  --color-inset: #eef3f6;
+  --color-ink: #1b1e31;
+  --color-muted: #4a5268;
+  --color-link: #2b4a9b;
+  --color-control: #6b7690;
+  --color-rule: #c3cdd8;
+  --color-lamp: #f2c15b;
+  --color-lamp-bright: #ffd47a;
+  --color-on-lamp: #1b1e31;
+  --color-wood-top: #c99a63;
+  --color-wood-front: #a97c4b;
 
-  /* Brand colours named in Home's intro, used exactly where they read as
-     text (4.5:1); in the other theme only the lightness moves, same hue.
-     Oxford blue #002147 is exact here; Rust's #f74c00 is 3.4:1 on the light
-     page, so light mode takes the nearest passing shade. Dark mode swaps
-     them (see .dark). */
-  --color-oxford: #002147;
-  --color-rust: #ce3f02;
+  /* One type scale: phone sizes, stepping up at md in the classes below. */
+  --text-meta: 0.9375rem;
+  --text-meta--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.5;
+
+  /* A petted cat's heart: up, then gone. */
+  --animate-heart: heart 900ms steps(9) forwards;
+  @keyframes heart {
+    60% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      translate: 0 -24px;
+    }
+  }
 }
 
-@utility shadow-border {
-  box-shadow: var(--elevation-border);
-}
-
-@utility shadow-floating {
-  box-shadow: var(--elevation-floating);
-}
-
-@utility shadow-overlay {
-  box-shadow: var(--elevation-overlay);
-}
-
-/*
- * Scope for a per-item brand colour: set `--role-base` inline, read `--role`.
- * Dark brand colours (e.g. navy) disappear on the dark background, so dark
- * mode mixes them toward white.
- */
-/* An item's own colour (a role, a project, Oxford blue). `--role` is for
-   fills (swatches, bars, dashes); `--role-text` is the same hue pushed far
-   enough from the background to read as text (4.5:1) in either theme. */
-@utility role-scope {
-  --role: var(--role-base);
-  --role-text: color-mix(in oklch, var(--role-base) 85%, black);
-
-  &:where(.dark, .dark *) {
-    --role: color-mix(in oklch, var(--role-base) 60%, white);
-    --role-text: color-mix(in oklch, var(--role-base) 45%, white);
+/* On screen only: paper is white whichever theme is on. */
+@media screen {
+  .dark {
+    --color-wall: #1b1e31;
+    --color-page: #23273d;
+    --color-inset: #2c314b;
+    --color-ink: #eef1f8;
+    --color-muted: #b4bcd0;
+    --color-link: #a9beff;
+    --color-control: #7e89ab;
+    --color-rule: #3e4561;
+    --color-wood-top: #a57a4c;
+    --color-wood-front: #5c4129;
+    color-scheme: dark;
   }
 }
 
 @layer base {
-  /*
-   * Elevation for floating surfaces: a 1px ring stands in for a border so it
-   * reads cleanly over any content scrolling underneath. Kept out of @theme
-   * because Tailwind inlines theme shadows, which would ignore the .dark
-   * overrides below.
-   */
-  :root {
-    --page-bg: #fafaf8;
-    --elevation-border:
-      0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06),
-      0 2px 4px 0 oklch(0 0 0 / 0.04);
-    --elevation-floating:
-      0 0 0 1px oklch(0 0 0 / 0.06), 0 10px 15px -3px oklch(0 0 0 / 0.08),
-      0 4px 6px -2px oklch(0 0 0 / 0.04);
-    --elevation-overlay:
-      0 0 0 1px oklch(0 0 0 / 0.06), 0 25px 50px -12px oklch(0 0 0 / 0.25);
-  }
-
-  .dark {
-    --page-bg: #0c0c0c;
-    --color-accent: oklch(72% 0.14 268);
-    --color-accent-subtle: oklch(18% 0.06 268);
-    /* Rust orange is exact on dark; Oxford blue lightened to 4.6:1. */
-    --color-oxford: #597daa;
-    --color-rust: #f74c00;
-
-    /* Depth shadows vanish on dark backgrounds; keep only the ring. */
-    --elevation-border: 0 0 0 1px oklch(1 0 0 / 0.08);
-    --elevation-floating: 0 0 0 1px oklch(1 0 0 / 0.08);
-    --elevation-overlay:
-      0 0 0 1px oklch(1 0 0 / 0.08), 0 25px 50px -12px oklch(0 0 0 / 0.5);
-  }
-
   html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
-
-    @media (prefers-reduced-motion: reduce) {
-      scroll-behavior: auto;
-    }
-  }
-
-  /* Tailwind v4 resets buttons to the default cursor; restore the pointer */
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
-    cursor: pointer;
+    background: var(--color-page);
+    text-size-adjust: 100%;
   }
 
   body {
-    /* Warm off-white instead of cold zinc-50 (near-black in dark mode) */
-    background-color: var(--page-bg);
-    @apply text-zinc-900 transition-colors duration-300;
-    @apply dark:text-zinc-50;
-
-    ::selection {
-      @apply bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-white;
-    }
-  }
-
-  /* Grain overlay — fixed so it doesn't scroll with content */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='grain'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='300' height='300' filter='url(%23grain)'/></svg>");
-    background-size: 300px 300px;
-  }
-
-  .dark body::before {
-    opacity: 0.06;
+    @apply bg-page font-sans text-body text-ink antialiased;
+    overflow-wrap: break-word;
   }
 
   h1,
   h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    @apply tracking-tight;
+  h3 {
     text-wrap: balance;
   }
 
-  /* Avoid single-word orphans in running text */
   p,
   li {
     text-wrap: pretty;
   }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Focused by script after a page change: a landing place, not a control. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
 }
 
-@layer utilities {
-  /* Overline label — mono caps for section metadata */
-  .label-overline {
-    @apply font-mono text-[10px] font-medium uppercase tracking-widest text-zinc-500 dark:text-zinc-400;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[78rem] px-5 md:px-8 lg:px-12;
   }
 
-  /* Inline metadata — mono for years, periods, counts */
-  .mono-meta {
-    @apply font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400;
+  .heading-home {
+    @apply text-[2.75rem] leading-none font-extrabold tracking-[-0.025em] md:text-[4.5rem];
   }
 
-  /* ── Type scale ─────────────────────────────────────────────────────────
-     Every heading on the site is one of these three, always in the display
-     face at normal weight; body copy is lead or body. */
-
-  /* A page's title (PageHeader, the ring's front project) */
   .heading-page {
-    @apply font-display text-5xl font-normal leading-[1.05] tracking-tight text-zinc-900 sm:text-6xl short:text-5xl dark:text-zinc-50;
+    @apply text-[2.375rem] leading-[1.05] font-extrabold tracking-[-0.02em] md:text-[3.5rem];
   }
 
-  /* One featured item: the dissertation, a project card */
-  .heading-feature {
-    @apply font-display text-3xl font-normal leading-tight tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50;
+  .heading-section {
+    @apply text-[1.625rem] leading-[1.15] font-extrabold tracking-[-0.01em] md:text-[2rem];
   }
 
-  /* An entry in a list: a role, a degree */
-  .heading-entry {
-    @apply font-display text-2xl font-normal leading-tight tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50;
+  .heading-item {
+    @apply text-[1.3125rem] leading-tight font-bold md:text-2xl;
   }
 
-  /* Opening paragraph of an item */
-  .text-lead {
-    @apply text-base leading-relaxed text-zinc-700 dark:text-zinc-300;
+  .lead {
+    @apply text-lead md:text-[1.3125rem];
   }
 
-  /* Supporting copy: bullets, details, descriptions */
-  .text-body {
-    @apply text-sm leading-relaxed text-zinc-600 dark:text-zinc-400;
+  .meta {
+    @apply text-meta font-medium text-muted tabular-nums;
   }
 
-  /* ── Buttons: a pill, pressed in by the same 0.96 as every other control ── */
-  .btn-primary,
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-[background-color,scale] duration-150 ease-out active:scale-[0.96];
+  .link {
+    @apply text-link underline decoration-1 underline-offset-4 transition-colors duration-100 hover:text-ink hover:decoration-2;
   }
 
-  .btn-primary {
-    @apply bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300;
+  /* Overpass sits high in its box, hence the extra pixel or two on top. */
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded border border-transparent bg-lamp px-5 pt-0.5 font-bold text-on-lamp transition-colors duration-100 hover:bg-lamp-bright;
   }
 
-  .btn-secondary {
-    @apply bg-white/60 text-zinc-900 shadow-border hover:bg-zinc-100 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800;
+  .btn-plain {
+    @apply inline-flex min-h-11 items-center justify-center rounded border border-control px-4 pt-0.5 text-meta font-bold text-ink transition-colors duration-100 hover:bg-inset;
   }
 
-  /* OpenType refinements for display type — oldstyle numerals, ligatures, optical sizing */
-  .font-display {
-    font-feature-settings:
-      "onum" 1,
-      "liga" 1,
-      "kern" 1,
-      "calt" 1;
-    font-optical-sizing: auto;
+  /* The desk's edge, full width, wherever the wall meets the page. */
+  .desk-edge {
+    @apply h-9 border-t-12 border-wood-top bg-wood-front;
   }
 
-  /* Animated underline — grows left-to-right on hover (of itself, or of a
-     padded `.group` link wrapping it) */
-  .link-underline {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-position: 0% 100%;
-    background-repeat: no-repeat;
-    background-size: 0% 1px;
-    transition: background-size 0.3s ease;
+  /* The 404's wall runs on behind the sleeping cat, down to the footer's desk. */
+  main:has(> .not-found) + footer {
+    @apply bg-wall;
+  }
 
-    &:hover,
-    .group:hover > & {
-      background-size: 100% 1px;
-    }
+  pre,
+  code {
+    font-variant-ligatures: none;
+  }
+
+  .pixels {
+    image-rendering: pixelated;
   }
 }
 
 /*
- * ─── Page transitions ─────────────────────────────────────────────────────
- * Same-document View Transitions, started by React Router links with
- * `viewTransition`. The root snapshot (exactly the viewport) turns like a
- * page: out one way, in from the other, in chapter order — MainLayout sets
- * data-nav-direction. The navbar, dock and progress bar have their own names
- * so they stay put (the navbar is a live snapshot, so its Motion pill still
- * glides). The page title's odometer roll runs in the live DOM (PageHeader),
- * not on view-transition images, which WebKit renders unreliably for the new
- * state. Only transform/opacity/filter
- * animate, all on the compositor.
+ * Page changes: a quick crossfade; a project's screenshot travels between its
+ * row and its page (see ProjectImage). Nothing on a page ever starts hidden.
  */
-:root {
-  --turn: 1;
-}
-
-:root[data-nav-direction="back"] {
-  --turn: -1;
-}
-
-/* Backs the sliding snapshots, so their edges never reveal a blank canvas */
-::view-transition {
-  background-color: var(--page-bg);
-}
-
-::view-transition-old(root) {
-  animation: 200ms cubic-bezier(0.4, 0, 1, 1) both page-out;
-}
-
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both page-in;
+  animation-duration: 120ms;
+  animation-timing-function: linear;
 }
 
-@keyframes page-out {
-  to {
-    opacity: 0;
-    translate: calc(var(--turn) * -40px) 0;
-  }
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    translate: calc(var(--turn) * 56px) 0;
-  }
-}
-
-/* Chrome stays still. Old and new are near-identical, so the default
-   crossfade reads as static. (Hiding the old image with display: none makes
-   WebKit drop the whole group, navbar included.) */
-::view-transition-group(navbar),
-::view-transition-group(dock),
-::view-transition-group(scroll-progress) {
-  animation: none;
+::view-transition-group(project-image) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -327,5 +188,17 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
   }
 }

@@ -1,23 +1,22 @@
 /**
- * Projects' egg, beside Evogami's skills: a paper crane in the game's white
- * and gold, swinging on a thread like a cat toy, and the cat watching it go back and
- * forth. A clear background, so it sits on the project card.
+ * Evogami's object on the desk: a paper crane in the game's white and gold,
+ * swinging on a thread from the desk lamp like a cat toy, and the cat
+ * watching it go back and forth.
  */
 import { CAT_H, CAT_W, drawCat } from './cat';
-import { type Box, px, type SceneFactory } from './engine';
+import { type Box, type Mood, px, rect, type SceneFactory } from './engine';
 
-export const CRANE_W = 38;
-export const CRANE_H = 16;
+export const CRANE_W = 48;
+export const CRANE_H = 40;
 
 export const CRANE_CAT_BOX: Box = {
-  x: CRANE_W - CAT_W - 1,
+  x: CRANE_W - CAT_W,
   y: CRANE_H - CAT_H,
   w: CAT_W,
   h: CAT_H,
 };
 
-export const CRANE_LABEL =
-  'Pixel art: a cat watching a paper crane swing on a thread';
+const METAL: Record<Mood, string> = { dusk: '#3a3a44', night: '#6c7399' };
 
 // Side on, facing left: the wing raised and swept back, a long gold neck
 // rising to a head bent down at the tip, a long gold tail, and a body that
@@ -38,10 +37,10 @@ const HOLD = 10; // the column the thread is tied to (the wing tip)
 const COLORS = { w: '#f7f3ea', v: '#ddd3bd', g: '#d9aa3c' };
 /** Traced round the crane, so white paper shows on a white card too. */
 const OUTLINE = '#9a7a32';
-const PIVOT = { x: 14, y: 0 };
-const THREAD = 5;
+const PIVOT = { x: 24, y: 9 };
+const THREAD = 12;
 
-export const paperCrane: SceneFactory = (ctx) => {
+export const paperCrane: SceneFactory = (ctx, mood) => {
   let t = 0;
   return {
     update(dt) {
@@ -50,8 +49,16 @@ export const paperCrane: SceneFactory = (ctx) => {
     render() {
       ctx.clearRect(0, 0, CRANE_W, CRANE_H);
 
+      // The lamp: a base, a post, an arm and a shade over its bulb.
+      rect(ctx, 0, 38, 11, 2, METAL[mood]);
+      rect(ctx, 5, 6, 1, 32, METAL[mood]);
+      rect(ctx, 5, 5, 17, 1, METAL[mood]);
+      rect(ctx, 21, 3, 7, 2, '#f2c15b');
+      rect(ctx, 19, 5, 11, 2, '#f2c15b');
+      rect(ctx, 21, 7, 7, 1, '#fff1c4');
+
       // A pendulum: the thread swings, the crane hangs from its end.
-      const angle = Math.sin(t * 1.7) * 0.55;
+      const angle = Math.sin(t * 1.5) * 0.22;
       const end = {
         x: PIVOT.x + Math.sin(angle) * THREAD,
         y: PIVOT.y + Math.cos(angle) * THREAD,
@@ -63,7 +70,7 @@ export const paperCrane: SceneFactory = (ctx) => {
           ctx,
           PIVOT.x + (end.x - PIVOT.x) * k,
           PIVOT.y + (end.y - PIVOT.y) * k,
-          '#a1a1aa',
+          mood === 'night' ? '#b4bcd0' : '#4a5268',
         );
       }
       ctx.globalAlpha = 1;

@@ -7,9 +7,10 @@ import {
   useState,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { CatStatus } from '@/components/CatStatus';
+import { PixelScene } from '@/components/PixelScene';
 import { useTerminal } from '@/context/TerminalContext';
 import { useTheme } from '@/context/ThemeContext';
+import { catPortrait, PORTRAIT_H, PORTRAIT_W } from '@/scene/catPortrait';
 import { display, pathForRoute } from '@/terminal/fs';
 import {
   complete,
@@ -31,10 +32,10 @@ function Prompt({ cwd }: { cwd: string }) {
   return (
     <span className="shrink-0 select-none">
       <span className="text-emerald-400">guest@lance1416</span>
-      <span className="text-zinc-500">:</span>
+      <span className="text-zinc-400">:</span>
       <span className="text-sky-400">{cwd}</span>
       {/* Margin, not a trailing space: flex items drop trailing whitespace. */}
-      <span className="mr-[1ch] text-zinc-500">$</span>
+      <span className="mr-[1ch] text-zinc-400">$</span>
     </span>
   );
 }
@@ -94,7 +95,15 @@ function Block({
         </dl>
       );
     case 'cat':
-      return <CatStatus />;
+      return (
+        <PixelScene
+          scene={catPortrait}
+          width={PORTRAIT_W}
+          height={PORTRAIT_H}
+          label="Yuyuan, a lilac British Shorthair, in pixel art"
+          className="my-1 h-[60px] w-[65px]"
+        />
+      );
     case 'error':
       return <div className="text-rose-400">{output.text}</div>;
     case 'json':
@@ -139,7 +148,14 @@ function Block({
 export function TerminalView() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { toggleTerminal } = useTerminal();
+  const { closeTerminal } = useTerminal();
+  const exit = () => {
+    closeTerminal();
+    // Back to where it was opened from, once the page is there again.
+    requestAnimationFrame(() =>
+      document.getElementById('open-terminal')?.focus(),
+    );
+  };
   const { setTheme } = useTheme();
 
   // Follows the URL (so Back works), but `cd` sets it at once: the router
@@ -152,7 +168,18 @@ export function TerminalView() {
   const [entries, setEntries] = useState<Entry[]>(() => {
     const input = greeting(cwd);
     return [
-      { id: 0, cwd: display(cwd), input, output: run(input, cwd).output },
+      {
+        id: 0,
+        cwd: display(cwd),
+        input,
+        output: [
+          ...run(input, cwd).output,
+          {
+            type: 'text',
+            text: 'Type help for commands. Esc or exit goes back to the site.',
+          },
+        ],
+      },
     ];
   });
   const [input, setInput] = useState('');
@@ -199,7 +226,7 @@ export function TerminalView() {
         setEntries([]);
         break;
       case 'exit':
-        toggleTerminal();
+        exit();
         break;
     }
   };
@@ -232,7 +259,10 @@ export function TerminalView() {
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       submit(input);
-    } else if (e.key === 'Tab') {
+    } else if (e.key === 'Escape') {
+      exit();
+    } else if (e.key === 'Tab' && !e.shiftKey && input) {
+      // Only while there's something to complete: Tab must be able to leave.
       e.preventDefault();
       setInput(complete(input, cwd));
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -262,26 +292,26 @@ export function TerminalView() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-zinc-950 font-mono text-sm leading-relaxed text-zinc-300">
+    <div className="flex min-h-screen [&_:focus-visible]:outline-zinc-100 w-full flex-col bg-zinc-950 font-mono text-meta text-zinc-300">
       <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-zinc-800 bg-zinc-950/90 px-4 py-2 backdrop-blur sm:px-6">
         <div className="flex gap-2" aria-hidden="true">
           {/* Mouse-only: the Exit button is the accessible way out. */}
           <button
             type="button"
             tabIndex={-1}
-            onClick={toggleTerminal}
+            onClick={exit}
             className="h-3 w-3 rounded-full bg-[#ff5f57] hover:brightness-110"
           />
           <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
           <span className="h-3 w-3 rounded-full bg-[#28c840]" />
         </div>
-        <h1 className="truncate text-xs text-zinc-400">
+        <h1 className="truncate text-zinc-400">
           guest@lance1416: {display(cwd)}
         </h1>
         <button
           type="button"
-          onClick={toggleTerminal}
-          className="-my-3 flex items-center gap-1.5 py-3 text-xs text-zinc-400 transition-colors hover:text-zinc-100"
+          onClick={exit}
+          className="-my-3 flex items-center gap-1.5 py-3 text-zinc-400 transition-colors hover:text-zinc-100"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
           Exit
@@ -331,7 +361,7 @@ export function TerminalView() {
             spellCheck={false}
             enterKeyHint="go"
             // 16px on phones so iOS doesn't zoom into the field.
-            className="min-w-0 flex-1 bg-transparent text-base text-zinc-100 caret-emerald-400 outline-none sm:text-sm"
+            className="min-w-0 flex-1 bg-transparent text-base text-zinc-100 caret-emerald-400 outline-none"
           />
         </div>
       </main>

@@ -1,14 +1,7 @@
-import { ArrowLeft } from 'lucide-react';
-import { motion } from 'motion/react';
 import { Link } from 'react-router';
-import { boxStyle, HiddenCat } from '@/components/HiddenCat';
-import { Page } from '@/components/Page';
-import { PageHeader } from '@/components/PageHeader';
-import {
-  PixelScene,
-  SCENE_DISSOLVE,
-  SCENE_FRAME,
-} from '@/components/PixelScene';
+import { boxStyle, PetCat } from '@/components/PetCat';
+import { PixelScene } from '@/components/PixelScene';
+import { SCENE_H, SCENE_W } from '@/scene/engine';
 import {
   CAT_BOX,
   SIGNPOST_LABEL,
@@ -17,51 +10,53 @@ import {
   signpost,
 } from '@/scene/signpost';
 import { pageMeta } from '@/utils/meta';
-import { fadeUp } from '@/utils/variants';
 
 export const meta = () =>
   pageMeta({
-    title: 'Page not found',
-    description: 'There is nothing at this address.',
+    title: 'Page not found, Sinan Li',
+    description: 'There’s nothing at this address.',
   });
 
 export default function NotFound() {
   return (
-    <Page>
-      {/* The ghost number reads 404, so the title can say it in words */}
-      <PageHeader chapter="§ 404" title="Page not found" />
-
-      <motion.div variants={fadeUp}>
-        <p className="text-lead">There's nothing at this address.</p>
-        <Link to="/" viewTransition className="btn-primary mt-8">
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-          Back to home
+    <div className="not-found bg-wall">
+      <div className="container-page pt-10 pb-12 md:pt-16">
+        <h1 className="heading-page">Page not found</h1>
+        <p className="lead mt-4">
+          There’s nothing at this address. Follow a sign, or start again from
+          the beginning.
+        </p>
+        <Link to="/" viewTransition className="btn mt-6">
+          Go to home
         </Link>
-      </motion.div>
-
-      {/* The signpost's boards are real links to the pages they name. */}
-      <motion.div variants={fadeUp} className="relative mt-16">
+      </div>
+      {/* The boards are real links to the pages they name. */}
+      <div className="relative mx-auto aspect-video w-full max-w-288">
         <PixelScene
           scene={signpost}
+          width={SCENE_W}
+          height={SCENE_H}
           label={SIGNPOST_LABEL}
-          className={SCENE_FRAME}
-          dissolve={SCENE_DISSOLVE}
+          className="h-full w-full"
         />
         {SIGNS.map((sign) => (
           <Link
             key={sign.to}
             to={sign.to}
             viewTransition
-            aria-label={`Go to ${sign.name}`}
-            style={boxStyle(signBox(sign))}
-            // On phones a board is ~15px tall: the pseudo-element stretches
-            // its hit area to ~40px (the boards' arrows point apart, so the
-            // stretched areas barely meet).
-            className="absolute rounded-sm transition-colors after:absolute after:inset-x-0 after:-inset-y-3 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:after:inset-y-0"
+            aria-label={sign.name}
+            style={boxStyle(signBox(sign), SCENE_W, SCENE_H)}
+            // The pseudo-element makes a board finger-sized on phones.
+            className="absolute outline-white after:absolute after:inset-x-0 after:-inset-y-1 hover:bg-white/20"
           />
         ))}
-        <HiddenCat spot="notFound" box={CAT_BOX} />
-      </motion.div>
-    </Page>
+        <PetCat
+          box={CAT_BOX}
+          sceneW={SCENE_W}
+          sceneH={SCENE_H}
+          className="outline-white"
+        />
+      </div>
+    </div>
   );
 }

@@ -1,0 +1,160 @@
+import { Link, useLocation } from 'react-router';
+import { PageTop } from '@/components/PageTop';
+import { PixelScene } from '@/components/PixelScene';
+import { ProjectImage } from '@/components/ProjectImage';
+import { StorageStack } from '@/components/StorageStack';
+import { projectPath, projects } from '@/data/projects';
+import { BENCH_OBJECTS } from '@/scene/workbench';
+import { pageMeta } from '@/utils/meta';
+
+/** The project at an address (routes.ts makes one route per project). */
+const find = (pathname: string) =>
+  projects.find((p) => projectPath(p.id) === pathname.replace(/\/$/, ''));
+
+/** "3D puzzle platformer" keeps its D, "Teaching" loses its capital. */
+const inSentence = (kind: string) =>
+  kind.charAt(0).toLowerCase() + kind.slice(1);
+
+export const meta = ({ location }: { location: { pathname: string } }) => {
+  const project = find(location.pathname);
+  if (!project) return [];
+  return pageMeta({
+    title: `${project.title}: ${inSentence(project.kind)} by Sinan Li`,
+    description: project.summary,
+    path: projectPath(project.id),
+    image: project.id,
+  });
+};
+
+/** A project's object, standing on the desk at the top of its page. */
+function DeskObject({ id }: { id: string }) {
+  const object = BENCH_OBJECTS.find((o) => o.id === id);
+  if (!object) return null;
+  const { w, h } = object.box;
+  // Small objects at 8×, tall ones at 6×; both smaller on phones.
+  const scale = h > 20 ? [4, 6] : [6, 8];
+  return (
+    <div
+      style={
+        {
+          '--w': `${w * (scale[0] ?? 4)}px`,
+          '--h': `${h * (scale[0] ?? 4)}px`,
+          '--md-w': `${w * (scale[1] ?? 6)}px`,
+          '--md-h': `${h * (scale[1] ?? 6)}px`,
+        } as React.CSSProperties
+      }
+      className="h-(--h) w-(--w) md:h-(--md-h) md:w-(--md-w)"
+    >
+      <PixelScene
+        scene={object.scene}
+        width={w}
+        height={h}
+        className="h-full w-full"
+      />
+    </div>
+  );
+}
+
+export default function Project() {
+  const project = find(useLocation().pathname);
+  if (!project) return null;
+  const next =
+    projects[(projects.indexOf(project) + 1) % projects.length] ?? project;
+
+  const facts = [
+    ['Role', project.role],
+    ['Team', project.team],
+    ['When', project.period],
+    ['Built with', project.stack.join(', ')],
+  ];
+
+  return (
+    <article>
+      <PageTop title={project.title} object={<DeskObject id={project.id} />}>
+        <p className="lead mt-5">{project.summary}</p>
+        <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+          {project.links.map(({ label, url }, i) => (
+            <li key={url}>
+              <a
+                href={url}
+                className={
+                  i === 0
+                    ? 'btn'
+                    : 'link inline-flex min-h-11 items-center font-bold'
+                }
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+          {project.codeNote && <li className="meta">{project.codeNote}</li>}
+        </ul>
+      </PageTop>
+
+      <div className="container-page pt-10 md:pt-14">
+        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map(([term, detail]) => (
+            <div key={term}>
+              <dt className="meta">{term}</dt>
+              <dd className="font-bold">{detail}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="mt-10 md:mt-14">
+          {project.image ? (
+            <ProjectImage
+              id={project.id}
+              image={project.image}
+              sizes="(min-width: 1248px) 1152px, 92vw"
+              eager
+              className="h-auto w-full"
+            />
+          ) : (
+            <StorageStack />
+          )}
+        </div>
+
+        {project.sections.map(({ heading, body, code }) => (
+          <section
+            key={heading}
+            className="grid gap-x-8 gap-y-4 pt-14 md:grid-cols-12 md:pt-20"
+          >
+            <h2 className="heading-section md:col-span-4">{heading}</h2>
+            <div className="min-w-0 space-y-5 md:col-span-8">
+              {body.map((paragraph) => (
+                <p key={paragraph} className="max-w-[65ch]">
+                  {paragraph}
+                </p>
+              ))}
+              {code && (
+                <figure>
+                  {/* biome-ignore lint/a11y/noNoninteractiveTabindex: so the keyboard can scroll it sideways */}
+                  <pre tabIndex={0} className="overflow-x-auto bg-inset p-5">
+                    <code className="font-mono text-meta">{code.text}</code>
+                  </pre>
+                  <figcaption className="meta mt-3">{code.caption}</figcaption>
+                </figure>
+              )}
+            </div>
+          </section>
+        ))}
+
+        <nav
+          aria-label="Next project"
+          className="mt-20 border-t border-rule pt-8 md:mt-28"
+        >
+          <p className="meta">Next project</p>
+          <Link
+            to={projectPath(next.id)}
+            viewTransition
+            className="heading-section mt-1 inline-block underline decoration-2 underline-offset-6 hover:decoration-4"
+          >
+            {next.title}
+          </Link>
+          <p className="mt-2">{next.kind}</p>
+        </nav>
+      </div>
+    </article>
+  );
+}

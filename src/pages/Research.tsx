@@ -1,84 +1,133 @@
-import { Page, RAIL_GRID } from '@/components/Page';
-import { PageHeader } from '@/components/PageHeader';
-import { RadcliffeCamera } from '@/components/RadcliffeCamera';
-import { AwardRow, EducationEntry } from '@/components/ResearchComponents';
-import { Section } from '@/components/Section';
-import { SkillPill } from '@/components/SkillPill';
+import { PageTop } from '@/components/PageTop';
+import { PetCat } from '@/components/PetCat';
+import { PixelScene } from '@/components/PixelScene';
 import { SurfaceCodeFigure } from '@/components/SurfaceCodeFigure';
-import { UniversityCollege } from '@/components/UniversityCollege';
 import { awardsData, dissertationData, educationData } from '@/data/research';
-import { cn } from '@/utils/cn';
+import {
+  RADCLIFFE_CAT_BOX,
+  RADCLIFFE_H,
+  RADCLIFFE_LABEL,
+  RADCLIFFE_W,
+  radcliffe,
+} from '@/scene/radcliffe';
+import {
+  UC_H,
+  UC_LABEL,
+  UC_W,
+  universityCollege,
+} from '@/scene/universityCollege';
 import { pageMeta } from '@/utils/meta';
 
 export const meta = () =>
   pageMeta({
-    title: 'Research',
+    title: 'Research and education of Sinan Li',
     description:
-      'Sinan Li’s research on quantum error correction at Oxford, education and awards.',
+      'An Oxford MSc dissertation on quantum error correction, with the Python simulations behind it, and a BSc from the University of Toronto.',
     path: '/research',
   });
 
+/** Each university at 6×. */
+const SCENES: Record<string, React.ReactNode> = {
+  oxford: (
+    <div className="relative h-48 w-78">
+      <PixelScene
+        scene={radcliffe}
+        width={RADCLIFFE_W}
+        height={RADCLIFFE_H}
+        label={RADCLIFFE_LABEL}
+        className="h-full w-full"
+      />
+      <PetCat
+        box={RADCLIFFE_CAT_BOX}
+        sceneW={RADCLIFFE_W}
+        sceneH={RADCLIFFE_H}
+      />
+    </div>
+  ),
+  uoft: (
+    <PixelScene
+      scene={universityCollege}
+      width={UC_W}
+      height={UC_H}
+      label={UC_LABEL}
+      className="h-48 w-78"
+    />
+  ),
+};
+
 export default function Research() {
-  const { institution, year, supervisor, title, abstract, tags } =
+  const { title, abstract, supervisor, tools, institution, year } =
     dissertationData;
-
   return (
-    <Page>
-      <PageHeader chapter="§ 03" title="Research" />
+    <>
+      <PageTop title="Research and education" />
 
-      <div className="space-y-16 sm:space-y-24">
-        <Section label="MSc dissertation" first>
-          <article className={cn(RAIL_GRID, 'gap-5')}>
-            {/* The paper's front matter, in the same rail as every entry:
-                the year set like Experience's dates, then the details. */}
-            <div className="space-y-1">
-              <p className="font-mono text-xs tabular-nums text-zinc-700 dark:text-zinc-300">
-                {year}
+      <div className="container-page">
+        <section className="grid gap-x-8 gap-y-10 pt-14 lg:grid-cols-12 lg:pt-20">
+          <div className="lg:col-span-5">
+            <h2 className="heading-section">{title}</h2>
+            <p className="meta mt-3">
+              MSc dissertation, {institution}, {year}. Supervised by{' '}
+              {supervisor}.
+            </p>
+            {abstract.map((paragraph) => (
+              <p key={paragraph} className="mt-5 max-w-[60ch]">
+                {paragraph}
               </p>
-              <p className="mono-meta">{institution}</p>
-              <p className="mono-meta">Supervised by {supervisor}</p>
-            </div>
+            ))}
+            <p className="meta mt-5">{tools.join(', ')}</p>
+          </div>
+          <div className="lg:col-span-7">
+            <SurfaceCodeFigure />
+          </div>
+        </section>
 
-            <div className="min-w-0">
-              <h3 className="heading-feature max-w-[30ch]">{title}</h3>
-              <p className="text-lead mt-6 max-w-[62ch]">{abstract}</p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <SkillPill
-                    key={tag}
-                    skill={tag}
-                    activeColor="var(--color-accent)"
-                  />
-                ))}
-              </div>
-              <SurfaceCodeFigure />
-            </div>
-          </article>
-        </Section>
+        <section aria-labelledby="education" className="pt-20 md:pt-28">
+          <h2 id="education" className="heading-section">
+            Education
+          </h2>
+          <ul className="mt-6 md:mt-8">
+            {educationData.map((item) => (
+              <li
+                key={item.id}
+                className="grid gap-x-8 gap-y-6 border-t border-rule py-8 md:grid-cols-12 md:py-10"
+              >
+                <div className="md:col-span-7">
+                  <h3 className="heading-item">{item.institution}</h3>
+                  <p className="mt-1 font-bold">{item.degree}</p>
+                  <p className="meta mt-1">{item.period}</p>
+                  <p className="mt-4 max-w-[60ch]">{item.details}</p>
+                </div>
+                <div className="overflow-hidden md:col-span-5 md:justify-self-end">
+                  {SCENES[item.id]}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <Section label="Education">
-          {educationData.map((item) => (
-            <EducationEntry
-              key={item.id}
-              item={item}
-              // Oxford's drizzle (with the cat) and Toronto's snow.
-              rail={
-                item.id === 'oxford' ? (
-                  <RadcliffeCamera />
-                ) : item.id === 'uoft' ? (
-                  <UniversityCollege />
-                ) : null
-              }
-            />
-          ))}
-        </Section>
-
-        <Section label="Awards & honours">
-          {awardsData.map((award) => (
-            <AwardRow key={award.id} award={award} />
-          ))}
-        </Section>
+        <section
+          aria-labelledby="awards"
+          className="grid gap-x-8 gap-y-6 pt-14 md:grid-cols-12 md:pt-20"
+        >
+          <h2 id="awards" className="heading-section md:col-span-4">
+            Awards
+          </h2>
+          <ul className="md:col-span-8">
+            {awardsData.map((award) => (
+              <li
+                key={award.title}
+                className="border-t border-rule py-4 first:border-t-0 first:pt-0 md:first:pt-1"
+              >
+                <p className="font-bold">{award.title}</p>
+                <p className="meta">
+                  {award.issuer}, {award.year}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
-    </Page>
+    </>
   );
 }

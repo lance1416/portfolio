@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { profile } from '@/data/profile';
-import { projectsData } from '@/data/projects';
+import { projects } from '@/data/projects';
 import { pathForRoute, resolve } from './fs';
 import { complete, run } from './shell';
 
-const firstProject = `${projectsData[0].id}.json`;
+const firstProject = `${projects[0]?.id}.json`;
 
 describe('resolve', () => {
   it.each([
@@ -48,7 +48,7 @@ describe('run', () => {
     const [out] = run(`cat ${firstProject}`, ['projects']).output;
     expect(out).toMatchObject({
       type: 'json',
-      value: { title: projectsData[0].title },
+      value: { title: projects[0]?.title },
     });
   });
 

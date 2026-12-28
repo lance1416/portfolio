@@ -1,83 +1,284 @@
-// Define the allowed link types
-export type LinkType = 'github' | 'itch' | 'live';
-
 export interface ProjectLink {
-  type: LinkType;
+  label: string;
   url: string;
 }
 
-export interface ProjectItem {
-  id: string;
-  title: string;
-  subtitle: string;
-  year: string;
-  links?: ProjectLink[];
-  description: string[];
-  skills: string[];
-  /**
-   * Screenshot in public/projects as `${name}-${width}.webp`, one file per
-   * width (ascending); the browser picks one via srcset.
-   */
-  image?: { name: string; widths: number[] };
-  color?: string;
+export interface ProjectImage {
+  /** `public/projects/${name}-${width}.webp`, one file per width, ascending. */
+  name: string;
+  widths: number[];
+  /** Height of the widest file. */
+  height: number;
+  alt: string;
 }
 
-export const projectsData: ProjectItem[] = [
+export interface CaseSection {
+  heading: string;
+  body: string[];
+  code?: { caption: string; text: string };
+}
+
+export interface Project {
+  /** The slug: `/projects/${id}`. */
+  id: string;
+  title: string;
+  /** What it is, in a few words. */
+  kind: string;
+  /** What was done and what came of it, in a sentence or two. */
+  summary: string;
+  role: string;
+  team: string;
+  period: string;
+  stack: string[];
+  links: ProjectLink[];
+  /** Why there's no code link, when there isn't one. */
+  codeNote?: string;
+  image?: ProjectImage;
+  sections: CaseSection[];
+}
+
+export const projects: Project[] = [
+  {
+    id: 'iqbank',
+    title: 'IQBank',
+    kind: 'Course study platform',
+    summary:
+      'A platform where students work through past exam questions and discuss them. I co-founded it, lead its development team and am its largest code contributor. It has 379 users.',
+    role: 'Co-founder and development lead',
+    team: '10+ developers',
+    period: 'Apr 2025 to now',
+    stack: ['TypeScript', 'React', 'Express', 'PostgreSQL', 'Prisma', 'Docker'],
+    links: [
+      { label: 'Visit IQBank', url: 'https://iqbank.teach.cs.toronto.edu' },
+    ],
+    codeNote: 'The code is private.',
+    image: {
+      name: 'iqbank',
+      widths: [640, 1280, 2160],
+      height: 1345,
+      alt: 'IQBank showing a past exam on the left and students’ discussion threads about it on the right',
+    },
+    sections: [
+      {
+        heading: 'What I do on it',
+        body: [
+          'I designed most of the first PostgreSQL schema, wrote much of the REST API, and set up the continuous integration and the release pipeline. The platform runs in production on university servers.',
+          'I also run the team: interviews, onboarding, and turning what students tell us into a roadmap. I work from the UK and most of the team is in Toronto, so I plan around Toronto’s working hours.',
+        ],
+      },
+      {
+        heading: 'Making the tests fast',
+        body: [
+          'The backend integration suite took 28 seconds, and most of that wasn’t spent testing. Every test created about six users and logged each one in, and each login ran a deliberately slow password hash.',
+          'I made the hash cheap in tests only, and issued session cookies directly instead of logging in over HTTP. The login tests still go through the real flow. The same 171 tests then ran in 1.3 seconds, with no change to production behaviour.',
+        ],
+      },
+      {
+        heading: 'Then making them trustworthy',
+        body: [
+          'My faster setup had a fault of its own: about one full run in three failed, with errors that made no sense. There were two causes.',
+          'Each test runs in a database transaction that rolls back, tracked through Node’s async context. File uploads lost that context when the body arrived late, so those requests quietly used the real database, where the test’s data didn’t exist. Separately, macOS sometimes gave the test server a port that another program was already using on localhost. One of our “responses” had come from a Logitech service.',
+          'I fixed both and added regression tests that reproduce each failure every time. The team’s suite has since grown past 3,000 tests, and it runs on every pull request.',
+        ],
+      },
+      {
+        heading: 'Keeping a growing backend in order',
+        body: [
+          'As the team grew, features started reaching into each other’s internals. I regrouped the backend into modules that can only be used through a public interface, in a fixed order, so no two modules can depend on each other. Where a dependency has to point the other way, one side declares an interface and the other implements it.',
+          'A written rule wouldn’t have lasted, so the linter checks it. A change that crosses a boundary fails CI.',
+        ],
+      },
+    ],
+  },
   {
     id: 'ctws',
     title: 'CTWS',
-    subtitle: 'Self-Hosted Workspace for One Person',
-    year: '2026',
-    color: '#c08a1e',
-    image: { name: 'ctws', widths: [640, 1280] },
-    description: [
-      'Designed and built on my own a workspace where one person’s tasks, meetings, people and reading link to each other: a React app and a Fastify API over PostgreSQL, in one TypeScript monorepo.',
-      'Built nested tasks that reorder by drag and roll progress up the tree, repeating meetings that split into this one, this and later, or all, and birthdays kept in both the solar and lunar calendars.',
-      'Every push runs type checks, unit tests and a Playwright suite; a release tag only publishes the Docker image once that commit’s suite has passed.',
+    kind: 'Self-hosted personal workspace',
+    summary:
+      'A workspace for one person, where tasks, meetings, people, notes and reading all link to each other. I designed and built all of it, and shipped more than 50 releases in under three months.',
+    role: 'Sole developer',
+    team: 'Just me',
+    period: 'Sep 2026 to now',
+    stack: [
+      'TypeScript',
+      'React',
+      'Fastify',
+      'PostgreSQL',
+      'Drizzle',
+      'Docker',
     ],
-    skills: ['TypeScript', 'React', 'Fastify', 'PostgreSQL', 'Playwright'],
-    links: [{ type: 'github', url: 'https://github.com/lance1416/ctws' }],
+    links: [{ label: 'View code', url: 'https://github.com/lance1416/ctws' }],
+    image: {
+      name: 'ctws',
+      widths: [640, 1280, 2304],
+      height: 1440,
+      alt: 'A note open in CTWS, with a linked person, a checklist, a table and a code block, and the list of notes beside it',
+    },
+    sections: [
+      {
+        heading: 'The problem',
+        body: [
+          'I had several unrelated things going at once, and the only thing they had in common was me. Tools built for teams spend their space on assigning and approving. I wanted one place where a meeting knows its people, a person’s page shows every note that mentions them, and a task knows what it’s waiting for.',
+        ],
+      },
+      {
+        heading: 'Making a missing filter a type error',
+        body: [
+          'Every row belongs to a workspace, and forgetting that filter in one query would leak someone else’s data. Reviewing for it by eye doesn’t scale, so I made it a matter of types. A query’s conditions are only accepted after a Scope, and only one file can create one.',
+        ],
+        code: {
+          caption: 'From apps/api/src/platform/db/scope.ts',
+          text: `declare const confined: unique symbol
+
+export type Scope = SQL & { readonly [confined]: true }
+
+/** The scope and a query's own conditions, all of which must hold. */
+export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
+  and(scope, ...conditions)!`,
+        },
+      },
+      {
+        heading: 'Fetching links safely',
+        body: [
+          'Paste a link and the server fetches its title. That makes the server a way into the private network it sits on, one redirect away from any page. So every address a name resolves to is checked, on every redirect, and the connection goes to the address that was checked. Resolving the name a second time can’t swap in a different one.',
+        ],
+      },
+      {
+        heading: 'Meetings that stay at nine',
+        body: [
+          'A weekly 09:00 in Toronto should stay at 09:00 when the clocks change. Storing the moment in UTC gets that wrong twice a year, so a series is stored as a local time and a time zone, and each meeting is worked out from those.',
+        ],
+      },
+      {
+        heading: 'How it ships',
+        body: [
+          'Every push runs type checks, unit tests and a Playwright suite, more than 3,000 tests in all. A Docker image is only published once those have passed on that exact commit.',
+        ],
+      },
+    ],
   },
   {
     id: 'kidneyos',
     title: 'KidneyOS',
-    subtitle: 'PintOS-Inspired Teaching Operating System in Rust',
-    year: '2024',
-    color: '#d34516',
-    image: { name: 'kidney-os', widths: [640, 1280] },
-    description: [
-      'Principal author of the storage subsystem below the VFS layer in a from-scratch Rust kernel built by eight people, and sole author of its PS/2 keyboard driver. Supervised by Professor Kuei Sun at the University of Toronto.',
-      'Wrote an ATA driver whose interrupt handlers wake semaphore-blocked threads, a block-device layer that hid hardware specifics from the filesystem above, and MBR partition parsing and registration.',
-      'Built the disk-image tooling the kernel boots against, generating partitioned images formatted as FAT16, ext2, or ext4.',
-    ],
-    skills: [
-      'Rust',
-      'Systems Programming',
-      'OS Kernel',
-      'Device Drivers',
-      'Filesystems',
-      'Concurrency',
-    ],
+    kind: 'Teaching operating system in Rust',
+    summary:
+      'A kernel written from scratch in Rust for teaching operating systems. I was the main author of its storage code and wrote its keyboard driver. In 2026 I came back to add tests that run inside the kernel.',
+    role: 'Storage and driver author',
+    team: '8 people, supervised by Professor Kuei Sun',
+    period: '2024, and again in 2026',
+    stack: ['Rust', 'x86 assembly', 'QEMU', 'GitHub Actions'],
     links: [
+      { label: 'View code', url: 'https://github.com/KidneyOS/KidneyOS' },
       {
-        type: 'github',
-        url: 'https://github.com/KidneyOS/KidneyOS',
+        label: 'View my 2026 fork',
+        url: 'https://github.com/lance1416/KidneyOS',
+      },
+      { label: 'Read the docs', url: 'https://lance1416.github.io/KidneyOS/' },
+    ],
+    sections: [
+      {
+        heading: 'The storage stack',
+        body: [
+          'I wrote most of what sits between the filesystem and the disk. The ATA driver starts a transfer and puts the calling thread to sleep on a semaphore, and the disk’s interrupt wakes it. While one thread waits for the disk, the others keep running.',
+          'Above it is a block layer that hides which hardware a sector comes from, so the filesystem only ever asks for a numbered block. It also reads the partition table at boot and registers each partition as a device of its own.',
+        ],
+      },
+      {
+        heading: 'Testing code that needs a real kernel',
+        body: [
+          'Ordinary unit tests can’t reach a context switch or a page table. In my own fork I added a small test runner that lives in the kernel: a macro registers each test, the linker collects them into one list, and a kernel thread runs them in order.',
+          'The emulator then exits with a code that says pass or fail, chosen so it can’t be confused with the emulator’s own errors. CI runs the same tests.',
+        ],
+        code: {
+          caption: 'Registering a test, from kernel/src/ktest/mod.rs',
+          text: `kernel_test! {
+    /// What it checks.
+    fn ticks_advance() {
+        assert!(...);
+    }
+}`,
+        },
       },
     ],
   },
   {
     id: 'evogami',
     title: 'Evogami',
-    subtitle: '3D Puzzle Platformer',
-    year: '2024',
-    color: '#fa5c5c',
-    image: { name: 'evogami', widths: [640, 960] },
-    description: [
-      'Programming Lead on a 12-person team of computer science, art, and music students across the University of Toronto and Sheridan College, shipping an original game in Unity for Windows and macOS.',
-      'Wrote 94% of the game’s C# gameplay code: the origami transformation state machine behind the core mechanic, character movement with ground and wall detection, the UI, and an input layer covering keyboard, mouse, and Xbox and PlayStation controllers.',
-      'Directed the programming team and worked out technical decisions with the design and audio groups.',
+    kind: '3D puzzle platformer',
+    summary:
+      'An original game about a sheet of paper that folds itself into a frog, a crab and a ninja star, made by a team of 12 across two schools. I led the programming and wrote over 90% of its C# code.',
+    role: 'Programming lead',
+    team: '12 people, University of Toronto and Sheridan College',
+    period: '2024',
+    stack: ['C#', 'Unity'],
+    links: [
+      {
+        label: 'Play on itch.io',
+        url: 'https://tenfold-games.itch.io/evogami',
+      },
     ],
-    skills: ['Unity', 'C#', 'Game Development', 'Technical Leadership'],
-    links: [{ type: 'itch', url: 'https://tenfold-games.itch.io/evogami' }],
+    image: {
+      name: 'evogami',
+      widths: [640, 960],
+      height: 400,
+      alt: 'Evogami’s title art: its name in folded paper letters, with origami butterflies around it',
+    },
+    sections: [
+      {
+        heading: 'What I built',
+        body: [
+          'The game turns on changing shape, so the centre of the code is a state machine: each origami form has its own movement, and the transitions between them are explicit. Around it I wrote the character movement with ground and wall detection, the interface, and one input layer for keyboard, mouse, and Xbox and PlayStation controllers.',
+        ],
+      },
+      {
+        heading: 'Working across disciplines',
+        body: [
+          'The team was computer scientists, artists and musicians. I directed the programming and worked out with the design and audio groups what each idea would cost to build. We shipped on Windows and macOS.',
+        ],
+      },
+    ],
+  },
+];
+
+export const projectPath = (id: string) => `/projects/${id}`;
+
+export interface SmallProject {
+  title: string;
+  year: string;
+  description: string;
+  stack: string[];
+  link?: ProjectLink;
+}
+
+/** Work worth a mention but not a page. */
+export const smallProjects: SmallProject[] = [
+  {
+    title: 'Fault-tolerant job runner',
+    year: '2026',
+    description:
+      'Runs long, memory-hungry analysis jobs. A supervisor stops a job that runs away, finds the item that hung and carries on without it; untrusted code runs in a container with no network. Private.',
+    stack: ['Python', 'pytest', 'Docker'],
+  },
+  {
+    title: 'PetPal',
+    year: '2023',
+    description:
+      'A pet adoption site by a team of four. I built the notifications service and the moderation pages.',
+    stack: ['Python', 'Django', 'React'],
+    link: {
+      label: 'View PetPal code',
+      url: 'https://github.com/lance1416/CSC309-Group-Project',
+    },
+  },
+  {
+    title: 'UofTinder',
+    year: '2022',
+    description:
+      'An Android app by a team of eight. I was the largest code contributor, built the chat, and got the tests running on every push.',
+    stack: ['Java', 'Android', 'JUnit'],
+    link: {
+      label: 'View UofTinder code',
+      url: 'https://github.com/CSC207-2022F-UofT/UofTinder',
+    },
   },
 ];

@@ -1,262 +1,153 @@
-import {
-  Check,
-  Copy,
-  FileText,
-  Home,
-  type LucideIcon,
-  Search,
-} from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
+import { useTerminal } from '@/context/TerminalContext';
 import { useTheme } from '@/context/ThemeContext';
-import { ACTION_LABELS, themeAction } from '@/data/actions';
 import { NAV_LINKS } from '@/data/navigation';
 import { profile } from '@/data/profile';
-import { useScrollLock } from '@/hooks/useScrollLock';
+import { projectPath, projects } from '@/data/projects';
 import { cn } from '@/utils/cn';
-import { openResume } from '@/utils/resume';
-import { DURATION, SPRING, timed } from '@/utils/variants';
-import { IconSwap } from './IconSwap';
 
-interface Action {
-  id: string;
+interface Option {
   name: string;
-  icon: LucideIcon;
-  onSelect: () => void;
-  keepOpen?: boolean;
+  /** Extra words that find it, such as a project's stack. */
+  keywords?: string;
+  run: () => void;
 }
 
+/** Search over pages, projects and actions, in a native modal dialog. */
 export function CommandPalette() {
   const { isOpen, close } = useCommandPalette();
-  const { toggleTheme, isDark } = useTheme();
-  const theme = themeAction(isDark);
-  const [query, setQuery] = useState('');
-  const [copied, setCopied] = useState(false);
-
-  // Track the currently highlighted index for keyboard navigation.
-  const [selectedIndex, setSelectedIndex] = useState(0);
-
-  const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const copyTimerRef = useRef<number>(undefined);
+  const { openTerminal } = useTerminal();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(0);
 
-  useScrollLock(isOpen);
-
-  // Focus the input when opening; reset state (and any pending auto-close) when closing.
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-    } else {
-      clearTimeout(copyTimerRef.current);
-      setCopied(false);
       setQuery('');
-      setSelectedIndex(0);
+      setSelected(0);
+      dialog.current?.showModal();
+    } else {
+      dialog.current?.close();
     }
   }, [isOpen]);
 
-  useEffect(() => () => clearTimeout(copyTimerRef.current), []);
-
-  const runAction = (action: Action) => {
-    action.onSelect();
-    if (!action.keepOpen) close();
-  };
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email);
-    } catch {
-      // Clipboard unavailable (permissions, insecure context): open the mail client instead.
-      window.location.href = `mailto:${profile.email}`;
-      close();
-      return;
-    }
-    setCopied(true);
-    clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(close, 1500);
-  };
-
-  const actions: Action[] = [
-    {
-      id: 'home',
-      name: 'Go to Home',
-      icon: Home,
-      onSelect: () => navigate('/', { viewTransition: true }),
-    },
-    ...NAV_LINKS.map((link) => ({
-      id: link.path,
-      name: `Go to ${link.name}`,
-      icon: link.icon,
-      onSelect: () => navigate(link.path, { viewTransition: true }),
+  const go = (path: string) => navigate(path, { viewTransition: true });
+  const options: Option[] = [
+    { name: 'Home', run: () => go('/') },
+    ...NAV_LINKS.map(({ name, path }) => ({ name, run: () => go(path) })),
+    ...projects.map((p) => ({
+      name: p.title,
+      keywords: `${p.kind} ${p.stack.join(' ')}`,
+      run: () => go(projectPath(p.id)),
     })),
     {
-      id: 'theme',
-      name: theme.label,
-      icon: theme.icon,
-      onSelect: toggleTheme,
+      name: 'Résumé',
+      keywords: 'resume cv pdf',
+      run: () => window.location.assign(profile.resumeUrl),
     },
     {
-      id: 'resume',
-      name: ACTION_LABELS.resume,
-      icon: FileText,
-      onSelect: openResume,
+      name: `Email ${profile.email}`,
+      keywords: 'contact',
+      run: () => window.location.assign(`mailto:${profile.email}`),
     },
     {
-      id: 'email',
-      name: copied ? ACTION_LABELS.emailCopied : ACTION_LABELS.copyEmail,
-      icon: copied ? Check : Copy,
-      onSelect: copyEmail,
-      // Stays open to show the "copied" confirmation, then closes itself.
-      keepOpen: true,
+      name: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+      run: toggleTheme,
     },
+    { name: 'Open the terminal', run: openTerminal },
   ];
 
-  const filteredActions =
-    query === ''
-      ? actions
-      : actions.filter((action) =>
-          action.name.toLowerCase().includes(query.toLowerCase()),
-        );
+  const needle = query.trim().toLowerCase();
+  const found = options.filter((o) =>
+    `${o.name} ${o.keywords ?? ''}`.toLowerCase().includes(needle),
+  );
 
-  // Keep the highlighted item visible in the scrollable list.
-  useEffect(() => {
-    if (!isOpen) return;
-    const activeElement = document.getElementById(
-      `command-item-${selectedIndex}`,
-    );
-    if (activeElement && listRef.current) {
-      // 'nearest' ensures smooth scrolling without jarring jumps
-      activeElement.scrollIntoView({ block: 'nearest' });
-    }
-  }, [selectedIndex, isOpen]);
+  const choose = (option: Option | undefined) => {
+    if (!option) return;
+    close();
+    option.run();
+  };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (filteredActions.length === 0) return;
-
-    if (e.key === 'ArrowDown') {
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % filteredActions.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIndex(
-        (prev) => (prev - 1 + filteredActions.length) % filteredActions.length,
-      );
+      if (!found.length) return;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      const next = (selected + step + found.length) % found.length;
+      setSelected(next);
+      document
+        .getElementById(`${id}-${next}`)
+        ?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      runAction(filteredActions[selectedIndex]);
+      choose(found[selected]);
     }
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              transition: timed(DURATION.exit),
-            }}
-            onClick={close}
-            className="fixed inset-0 z-[100] bg-zinc-900/20 backdrop-blur-sm dark:bg-black/40"
-          />
-
-          <div className="fixed inset-0 z-[101] flex items-start justify-center pt-[20vh] px-4 pointer-events-none">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: -20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{
-                opacity: 0,
-                y: -8,
-                transition: timed(DURATION.exit),
-              }}
-              transition={SPRING.ui}
-              className="w-full max-w-xl overflow-hidden rounded-2xl bg-white/80 shadow-overlay backdrop-blur-xl dark:bg-zinc-900/80 pointer-events-auto"
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape already closes a modal dialog
+    <dialog
+      ref={dialog}
+      aria-label="Search"
+      onClose={close}
+      // A click on the dialog element itself is a click on its backdrop.
+      onClick={(e) => e.target === e.currentTarget && close()}
+      className="mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2.5rem))] rounded border border-control bg-page text-ink shadow-2xl backdrop:bg-black/50"
+    >
+      <div className="p-3">
+        <label htmlFor={`${id}-input`} className="meta block px-2 pb-1">
+          Search pages, projects and skills
+        </label>
+        <input
+          id={`${id}-input`}
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={`${id}-list`}
+          aria-activedescendant={found[selected] && `${id}-${selected}`}
+          autoComplete="off"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelected(0);
+          }}
+          onKeyDown={onKeyDown}
+          className="h-12 w-full rounded border border-control bg-page px-3 pt-0.5"
+        />
+        <div
+          id={`${id}-list`}
+          role="listbox"
+          aria-label="Results"
+          className="mt-2 max-h-[45vh] overflow-y-auto"
+        >
+          {found.map((option, i) => (
+            // biome-ignore lint/a11y/useKeyWithClickEvents: the combobox handles the keys
+            <div
+              key={option.name}
+              id={`${id}-${i}`}
+              role="option"
+              tabIndex={-1}
+              aria-selected={i === selected}
+              onClick={() => choose(option)}
+              onMouseMove={() => setSelected(i)}
+              className={cn(
+                'flex min-h-11 cursor-pointer items-center border-l-4 border-transparent px-3 pt-0.5 forced-colors:border-[Canvas]',
+                i === selected &&
+                  'border-ink bg-inset font-bold forced-colors:border-[Highlight]',
+              )}
             >
-              <div className="flex items-center border-b border-zinc-200/60 px-4 dark:border-zinc-800/60">
-                <Search className="h-5 w-5 text-zinc-400 dark:text-zinc-500" />
-                <input
-                  ref={inputRef}
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSelectedIndex(0);
-                  }}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Type a command or search…"
-                  className="h-14 w-full bg-transparent px-4 font-mono text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none dark:text-zinc-50 dark:placeholder:text-zinc-500"
-                />
-                <kbd className="hidden sm:inline-flex items-center gap-1 rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
-                  ESC
-                </kbd>
-              </div>
-
-              <div ref={listRef} className="max-h-[60vh] overflow-y-auto p-2">
-                {filteredActions.length === 0 ? (
-                  <p className="p-4 text-center text-sm text-zinc-500 dark:text-zinc-400">
-                    No results found.
-                  </p>
-                ) : (
-                  filteredActions.map((action, index) => {
-                    const Icon = action.icon;
-                    const isSelected = index === selectedIndex;
-
-                    return (
-                      <button
-                        type="button"
-                        key={action.id}
-                        id={`command-item-${index}`}
-                        onClick={() => runAction(action)}
-                        // Sync mouse hover with keyboard selection
-                        onMouseEnter={() => setSelectedIndex(index)}
-                        className={cn(
-                          'group flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors',
-                          isSelected
-                            ? 'bg-zinc-100 text-zinc-900 dark:bg-zinc-800/50 dark:text-zinc-50'
-                            : 'text-zinc-600 dark:text-zinc-400',
-                        )}
-                      >
-                        {/* Keyed by name so state changes (Copy → Copied) cross-fade the icon. */}
-                        <IconSwap swapKey={action.name}>
-                          <Icon
-                            className={cn(
-                              'h-4 w-4 transition-colors',
-                              isSelected
-                                ? 'text-zinc-900 dark:text-zinc-50'
-                                : 'text-zinc-400',
-                            )}
-                          />
-                        </IconSwap>
-                        {action.name}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
-
-              <div className="border-t border-zinc-200/60 bg-zinc-50/50 px-4 py-3 dark:border-zinc-800/60 dark:bg-zinc-950/50">
-                <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-2">
-                  Use{' '}
-                  <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">
-                    ↑
-                  </kbd>{' '}
-                  <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">
-                    ↓
-                  </kbd>{' '}
-                  to navigate,{' '}
-                  <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] dark:border-zinc-700 dark:bg-zinc-800">
-                    ↵
-                  </kbd>{' '}
-                  to select
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </>
-      )}
-    </AnimatePresence>
+              {option.name}
+            </div>
+          ))}
+        </div>
+        <p role="status" className="meta px-2 pt-2 empty:hidden">
+          {isOpen && !found.length && `Nothing matches “${query}”.`}
+        </p>
+      </div>
+    </dialog>
   );
 }

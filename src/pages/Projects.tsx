@@ -1,39 +1,59 @@
-import { useReducedMotion } from 'motion/react';
-import { Page } from '@/components/Page';
-import { PageHeader } from '@/components/PageHeader';
-import { ProjectRing } from '@/components/ProjectRing';
-import { ProjectStrip } from '@/components/ProjectStrip';
-import { projectsData } from '@/data/projects';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { PageTop } from '@/components/PageTop';
+import { ProjectRow } from '@/components/ProjectRow';
+import { projects, smallProjects } from '@/data/projects';
 import { pageMeta } from '@/utils/meta';
 
 export const meta = () =>
   pageMeta({
-    title: 'Projects',
+    title: 'Projects by Sinan Li',
     description:
-      'Projects by Sinan Li: a study platform, a self-hosted workspace, a Rust kernel and a 3D puzzle game.',
+      'A study platform with 379 users, a self-hosted workspace, a Rust kernel’s storage code and a 3D puzzle game, with the decisions behind each.',
     path: '/projects',
   });
 
 export default function Projects() {
-  // The one-screen 3D ring needs a landscape screen with room for two columns
-  // and ~740px of height (its content plus the navbar and dock), which covers
-  // MacBooks (~790px tall in Safari) and landscape iPads. Phones, portrait
-  // tablets, short windows and reduced motion get a regular page with a swipe
-  // strip instead.
-  const roomyScreen = useMediaQuery(
-    '(min-width: 1024px) and (min-height: 740px) and (orientation: landscape)',
-  );
-  const prefersReducedMotion = useReducedMotion();
-
-  if (roomyScreen && !prefersReducedMotion) {
-    return <ProjectRing projects={projectsData} />;
-  }
-
   return (
-    <Page>
-      <PageHeader chapter="§ 02" title="Projects" />
-      <ProjectStrip projects={projectsData} />
-    </Page>
+    <>
+      <PageTop title="Projects" />
+      <div className="container-page pt-6 md:pt-10">
+        <h2 className="sr-only">Main projects</h2>
+        <ul className="[&>li:first-child]:border-t-0">
+          {projects.map((project) => (
+            <ProjectRow key={project.id} project={project} />
+          ))}
+        </ul>
+
+        <section
+          aria-labelledby="smaller"
+          className="grid gap-x-8 gap-y-6 pt-16 md:grid-cols-12 md:pt-24"
+        >
+          <h2 id="smaller" className="heading-section md:col-span-4">
+            Smaller projects
+          </h2>
+          <ul className="md:col-span-8">
+            {smallProjects.map((p) => (
+              <li
+                key={p.title}
+                className="border-t border-rule py-7 first:border-t-0 first:pt-0 md:first:pt-1"
+              >
+                <h3 className="heading-item">{p.title}</h3>
+                <p className="meta mt-1">
+                  {p.year}, {p.stack.join(', ')}
+                </p>
+                <p className="mt-3 max-w-[60ch]">{p.description}</p>
+                {p.link && (
+                  <a
+                    href={p.link.url}
+                    className="link mt-1 inline-flex min-h-11 items-center"
+                  >
+                    {p.link.label}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
   );
 }

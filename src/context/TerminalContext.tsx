@@ -1,26 +1,25 @@
-import {
-  createContext,
-  type ReactNode,
-  useCallback,
-  useContext,
-  useState,
-} from 'react';
+import { createContext, type ReactNode, useContext, useState } from 'react';
 
-interface TerminalContextType {
-  isTerminal: boolean;
-  toggleTerminal: () => void;
-}
+const TerminalContext = createContext<
+  | {
+      isTerminal: boolean;
+      openTerminal: () => void;
+      closeTerminal: () => void;
+    }
+  | undefined
+>(undefined);
 
-const TerminalContext = createContext<TerminalContextType | undefined>(
-  undefined,
-);
-
+/** Whether the site is showing as a terminal instead of pages. */
 export function TerminalProvider({ children }: { children: ReactNode }) {
   const [isTerminal, setIsTerminal] = useState(false);
-  const toggleTerminal = useCallback(() => setIsTerminal((prev) => !prev), []);
-
   return (
-    <TerminalContext.Provider value={{ isTerminal, toggleTerminal }}>
+    <TerminalContext.Provider
+      value={{
+        isTerminal,
+        openTerminal: () => setIsTerminal(true),
+        closeTerminal: () => setIsTerminal(false),
+      }}
+    >
       {children}
     </TerminalContext.Provider>
   );
@@ -28,8 +27,7 @@ export function TerminalProvider({ children }: { children: ReactNode }) {
 
 export function useTerminal() {
   const context = useContext(TerminalContext);
-  if (context === undefined) {
+  if (context === undefined)
     throw new Error('useTerminal must be used within a TerminalProvider');
-  }
   return context;
 }

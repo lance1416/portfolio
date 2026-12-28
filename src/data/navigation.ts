@@ -1,14 +1,6 @@
-import { Briefcase, Code, GraduationCap, type LucideIcon } from 'lucide-react';
-
-export interface NavLink {
-  name: string;
-  path: string;
-  icon: LucideIcon;
-}
-
-/** Top-level sections, in display order. Home ('/') is linked separately. */
-export const NAV_LINKS: NavLink[] = [
-  { name: 'Experience', path: '/experience', icon: Briefcase },
-  { name: 'Projects', path: '/projects', icon: Code },
-  { name: 'Research', path: '/research', icon: GraduationCap },
-];
+/** The site's pages after Home, in the order every menu lists them. */
+export const NAV_LINKS = [
+  { name: 'Projects', path: '/projects' },
+  { name: 'Experience', path: '/experience' },
+  { name: 'Research', path: '/research' },
+] as const;

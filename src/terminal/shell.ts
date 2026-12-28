@@ -8,7 +8,7 @@ export type Output =
   | { type: 'table'; rows: [string, string][] }
   /** Directory listing; `path` is each entry's absolute path, for click-to-open. */
   | { type: 'ls'; entries: { name: string; path: string; dir: boolean }[] }
-  /** `cat` on its own: the cat, and where it has been found so far. */
+  /** `cat` on its own: the cat. */
   | { type: 'cat' };
 
 /** Side effects the view carries out after printing. */
@@ -97,7 +97,7 @@ export const COMMANDS: Record<string, Command> = {
     usage: 'cat <file>',
     summary: 'print a file',
     run: (args, cwd) => {
-      // With nothing to print, the site's hidden cat and where it's been found.
+      // With nothing to print, the other kind of cat.
       if (!args.length) return { output: [{ type: 'cat' }] };
       const output: Output[] = [];
       for (const arg of args) {

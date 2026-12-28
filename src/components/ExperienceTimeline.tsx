@@ -1,164 +1,67 @@
-import { motion } from 'motion/react';
-import type { CSSProperties, MouseEvent } from 'react';
 import { type ExperienceItem, roleSpan } from '@/data/experience';
-import { useNow } from '@/hooks/useNow';
-import { formatPeriod, monthName, yearOf } from '@/utils/months';
-import { DURATION, timed } from '@/utils/variants';
+import { formatPeriod, yearOf } from '@/utils/months';
 
 /**
- * Jump to a role's entry. Handled manually because the router's
- * ScrollRestoration resets the scroll on a plain hash navigation. Focus moves
- * to the entry so keyboard users continue from there; the scroll follows the
- * CSS scroll-behavior, which already respects reduced motion.
- *
- * The target comes from layout offsets, not getBoundingClientRect (which
- * scrollIntoView uses): an entry that hasn't revealed yet still sits 20px low
- * mid fade-up, and measuring that would land the jump 20px off once it rises.
+ * Horizontal time axis with one bar per role, placed by real start and end
+ * month, so overlaps read at a glance. The entries below say the same in
+ * words, so it's one labelled picture to screen readers, and phones skip it.
  */
-function jumpToEntry(e: MouseEvent<HTMLAnchorElement>, id: string) {
-  const entry = document.getElementById(id);
-  if (!entry) return;
-  e.preventDefault();
-  entry.focus({ preventScroll: true });
-  let top = 0;
-  for (
-    let el: HTMLElement | null = entry;
-    el;
-    el = el.offsetParent as HTMLElement | null
-  ) {
-    top += el.offsetTop;
-  }
-  window.scrollTo({
-    top: top - Number.parseFloat(getComputedStyle(entry).scrollMarginTop),
-  });
-  history.replaceState(history.state, '', `#${id}`);
-}
-
-/**
- * Horizontal time axis with one bar per role, placed by real start/end month,
- * so overlapping roles read at a glance. Each bar links to its entry below.
- */
-export function ExperienceTimeline({ jobs }: { jobs: ExperienceItem[] }) {
-  const now = useNow();
+export function ExperienceTimeline({
+  jobs,
+  now,
+}: {
+  jobs: ExperienceItem[];
+  now: number;
+}) {
   const spans = jobs.map((job) => roleSpan(job, now));
+  const start = yearOf(Math.min(...spans.map((s) => s.from))) * 12;
+  const end = Math.max(...spans.map((s) => s.to));
+  const pct = (month: number) => `${((month - start) / (end - start)) * 100}%`;
 
-  // Axis runs from the January before the earliest role to the end of the
-  // current month (or the latest end date, if that is later).
-  const axisStart = yearOf(Math.min(...spans.map((s) => s.from))) * 12;
-  const axisEnd = Math.max(Math.floor(now) + 1, ...spans.map((s) => s.to));
-  const pct = (month: number) =>
-    ((month - axisStart) / (axisEnd - axisStart)) * 100;
-
-  const months = Array.from(
-    { length: axisEnd - axisStart },
-    (_, i) => axisStart + i,
-  );
-  const januaries = months.filter((m) => m % 12 === 0);
+  const years: number[] = [];
+  for (let m = start; m < end; m += 12) years.push(m);
 
   return (
-    <figure className="relative mb-4 select-none">
-      <figcaption className="sr-only">
-        Timeline of roles from {monthName(axisStart)} {yearOf(axisStart)} to now
-      </figcaption>
-
-      {/* Axis: ticks on month boundaries (taller at January, with the year);
-          month initials centred within each month. */}
-      <div aria-hidden="true" className="relative h-8">
-        {months.map((m) => (
-          <span
-            key={`tick-${m}`}
-            className={
-              m % 12 === 0
-                ? 'absolute bottom-0 h-3 w-px bg-zinc-400 dark:bg-zinc-500'
-                : 'absolute bottom-0 h-1.5 w-px bg-zinc-300 dark:bg-zinc-700'
-            }
-            style={{ left: `${pct(m)}%` }}
-          />
-        ))}
-        {januaries.map((m) => (
-          <span
-            key={`year-${m}`}
-            className="absolute bottom-4 pl-1.5 font-mono text-[11px] tabular-nums text-zinc-500 dark:text-zinc-400"
-            style={{ left: `${pct(m)}%` }}
-          >
-            {yearOf(m)}
-          </span>
-        ))}
-        {months
-          .filter((m) => m % 12 !== 0)
-          .map((m) => (
-            <span
-              key={`month-${m}`}
-              className="absolute bottom-2.5 hidden -translate-x-1/2 font-mono text-[9px] text-zinc-500 sm:block dark:text-zinc-400"
-              style={{ left: `${pct(m + 0.5)}%` }}
-            >
-              {monthName(m)[0]}
-            </span>
-          ))}
-      </div>
-
-      <div className="relative border-t border-zinc-300 pt-3 dark:border-zinc-700">
-        {/* Year boundaries carried down through the rows */}
-        {januaries.slice(1).map((m) => (
-          <span
-            key={`grid-${m}`}
-            aria-hidden="true"
-            className="absolute top-0 bottom-0 w-px bg-zinc-200 dark:bg-zinc-800"
-            style={{ left: `${pct(m)}%` }}
-          />
-        ))}
-
-        {/* Today */}
+    <div
+      role="img"
+      aria-label={`Timeline. ${jobs.map((job) => `${job.company}, ${formatPeriod(job.start, job.end)}`).join('. ')}.`}
+      className="relative hidden pt-10 pb-16 md:block"
+    >
+      {years.map((m) => (
         <div
-          aria-hidden="true"
-          className="absolute -top-8 bottom-0 w-px bg-accent/60"
-          style={{ left: `${pct(now)}%` }}
+          key={m}
+          className="absolute top-0 bottom-16 border-l border-rule"
+          style={{ left: pct(m) }}
         >
-          <span className="absolute -top-1 right-1.5 whitespace-nowrap font-mono text-[11px] font-medium text-accent">
-            Now
-          </span>
+          <span className="meta pl-2">{yearOf(m)}</span>
         </div>
-
-        <ol className="relative space-y-1">
-          {jobs.map((job, i) => {
-            const span = spans[i];
-            const left = pct(span.from);
-            const width = pct(span.to) - left;
-            // Bars in the right half label from their end so text stays in view.
-            const labelFromEnd = left > 50;
-
-            return (
-              <li key={job.id}>
-                <a
-                  href={`#${job.id}`}
-                  onClick={(e) => jumpToEntry(e, job.id)}
-                  aria-label={`${job.company}, ${formatPeriod(job.start, job.end)}: jump to details`}
-                  className="role-scope group relative block h-11 rounded-sm outline-offset-4"
-                  style={{ '--role-base': job.color } as CSSProperties}
-                >
-                  <span
-                    className="absolute top-1 whitespace-nowrap text-xs font-medium text-zinc-600 transition-colors group-hover:text-(--role-text) dark:text-zinc-400"
-                    style={
-                      labelFromEnd
-                        ? { right: `${100 - left - width}%` }
-                        : { left: `${left}%` }
-                    }
-                  >
-                    {job.label}
-                  </span>
-                  <motion.span
-                    className="absolute bottom-2 h-2 origin-left rounded-full bg-(--role) transition-[height] duration-150 ease-out group-hover:h-2.5"
-                    style={{ left: `${left}%`, width: `${width}%` }}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={timed(DURATION.slow, 0.25 + i * 0.1)}
-                  />
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+      ))}
+      <div className="absolute top-0 right-0 bottom-16 border-r-2 border-ink">
+        <span className="pr-2 text-meta font-bold">Now</span>
       </div>
-    </figure>
+      {jobs.map((job, i) => {
+        const span = spans[i];
+        if (!span) return null;
+        // A short bar has its name beside it, where there's room.
+        const short = (span.to - span.from) / (end - start) < 0.25;
+        return (
+          <div key={job.id} className="relative h-14">
+            <div
+              className="absolute top-0 flex h-11 items-center border border-transparent pt-0.5 text-meta font-bold whitespace-nowrap text-white"
+              style={{
+                left: pct(span.from),
+                width: `calc(${pct(start + span.to - span.from)})`,
+                background: job.color,
+                printColorAdjust: 'exact',
+              }}
+            >
+              <span className={short ? 'ml-[100%] pl-3 text-ink' : 'px-3'}>
+                {job.company}
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

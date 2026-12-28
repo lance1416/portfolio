@@ -5,29 +5,26 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router typegen && tsc -b && react-router build",
+    "build": "pnpm typecheck && react-router build",
     "preview": "node scripts/preview.mjs",
-    "format": "biome format --write .",
-    "lint": "biome lint .",
+    "typecheck": "react-router typegen && tsc -b",
+    "lint": "biome ci .",
     "check": "biome check --write .",
-    "prepare": "husky",
     "test": "vitest",
     "test:run": "vitest run",
     "test:e2e": "playwright test",
-    "og-image": "node scripts/og-image.mjs"
+    "og-image": "node scripts/og-image.mjs",
+    "prepare": "husky"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "@fontsource-variable/playfair-display": "^6.0.1",
+    "@fontsource-variable/overpass": "^6.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "clsx": "^2.1.1",
     "isbot": "^5.2.10",
     "lucide-react": "^1.96.0",
-    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-icons": "^5.7.0",
     "react-router": "^8.5.5",
     "tailwindcss": "^4.3.5"
   },
@@ -57,5 +54,8 @@
       "biome check --write --no-errors-on-unmatched"
     ]
   },
-  "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45"
+  "packageManager": "pnpm@12.8.1+sha512.f64ba907507f5ceafe06c8d38e6052d0179444580ec1279ddd5bfc11cb48aa8a2644b66598e07e761da84872a9fc57d5f902b87fa49d024198d558612aabbe45",
+  "engines": {
+    "node": ">=24"
+  }
 }
