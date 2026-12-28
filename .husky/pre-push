@@ -1,2 +1,2 @@
-pnpm tsc -b
+pnpm typecheck
 pnpm test:run
