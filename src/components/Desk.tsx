@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { ObjectLinks } from '@/components/ObjectLinks';
 import { boxStyle, PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
 import { projectPath, projects } from '@/data/projects';
@@ -11,7 +11,6 @@ import {
   BENCH_W,
   type CatOnDesk,
   type Placed,
-  raise,
   SMALL_BENCH_CAT,
   SMALL_BENCH_H,
   SMALL_BENCH_LABEL,
@@ -55,23 +54,12 @@ function Bench({
         label={label}
         className="h-full w-full"
       />
-      {objects.map(({ id, box }) => (
-        <Link
-          key={id}
-          to={projectPath(id)}
-          viewTransition
-          onMouseEnter={() => raise(id)}
-          onMouseLeave={() => raise(null)}
-          onFocus={() => raise(id)}
-          onBlur={() => raise(null)}
-          style={boxStyle(box, width, height)}
-          className="group absolute"
-        >
-          <span className="absolute bottom-full left-0 pb-2 text-meta font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
-            {titleOf(id)}
-          </span>
-        </Link>
-      ))}
+      <ObjectLinks
+        objects={objects}
+        width={width}
+        height={height}
+        link={(id) => ({ to: projectPath(id), name: titleOf(id) })}
+      />
       {/* Cut off at the bottom of the desk's edge, where the mug disappears. */}
       <div
         style={{

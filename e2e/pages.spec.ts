@@ -121,6 +121,19 @@ test('Back returns to the same place on the page', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(200);
 });
 
+test('an object on Experience’s desk leads to its job', async ({ page }) => {
+  await page.goto('/experience');
+  for (const name of ['Fabrial Labs', 'University of Toronto', 'IQBank']) {
+    await page
+      .locator('main header')
+      .getByRole('link', { name, exact: true })
+      .click();
+    const job = page.getByRole('heading', { level: 2, name });
+    await expect(job).toBeInViewport();
+    await expect(page.locator('li:focus')).toContainText(name);
+  }
+});
+
 test('the cabinet has every project, and its drawers open', async ({
   page,
 }) => {

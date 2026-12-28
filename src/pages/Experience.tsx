@@ -1,10 +1,19 @@
 import { Link } from 'react-router';
 import { ExperienceTimeline } from '@/components/ExperienceTimeline';
+import { ObjectLinks } from '@/components/ObjectLinks';
 import { PageTop } from '@/components/PageTop';
+import { PixelScene } from '@/components/PixelScene';
 import { experienceData, roleSpan } from '@/data/experience';
 import { profile } from '@/data/profile';
 import { projectPath } from '@/data/projects';
 import { useNow } from '@/hooks/useNow';
+import {
+  JOB_OBJECTS,
+  JOBS_H,
+  JOBS_LABEL,
+  JOBS_W,
+  jobsDesk,
+} from '@/scene/jobs';
 import { pageMeta } from '@/utils/meta';
 import { formatDuration, formatPeriod } from '@/utils/months';
 
@@ -16,11 +25,37 @@ export const meta = () =>
     path: '/experience',
   });
 
+/** An object for each job, which leads down to it. */
+function JobsDesk() {
+  return (
+    <div className="relative h-20 w-68.5 md:h-40 md:w-137 xl:h-50 xl:w-171.25">
+      <PixelScene
+        scene={jobsDesk}
+        width={JOBS_W}
+        height={JOBS_H}
+        label={JOBS_LABEL}
+        className="h-full w-full"
+      />
+      <ObjectLinks
+        objects={JOB_OBJECTS}
+        width={JOBS_W}
+        height={JOBS_H}
+        link={(id) => ({
+          to: `#${id}`,
+          name: experienceData.find((job) => job.id === id)?.company,
+          // The router scrolls there, but leaves the focus behind.
+          onClick: () => document.getElementById(id)?.focus(),
+        })}
+      />
+    </div>
+  );
+}
+
 export default function Experience() {
   const now = useNow();
   return (
     <>
-      <PageTop title="Experience">
+      <PageTop title="Experience" object={<JobsDesk />}>
         <a href={profile.resumeUrl} className="btn mt-7">
           Download résumé
         </a>
@@ -36,6 +71,7 @@ export default function Experience() {
               <li
                 key={job.id}
                 id={job.id}
+                tabIndex={-1}
                 className="grid gap-x-8 gap-y-4 border-t border-rule py-10 first:border-t-0 first:pt-0 md:grid-cols-12 md:py-14 md:first:border-t md:first:pt-14"
               >
                 <div className="md:col-span-3">
