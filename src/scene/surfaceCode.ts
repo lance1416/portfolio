@@ -33,6 +33,9 @@ export const QUBITS: Qubit[] = Array.from({ length: 9 }, (_, i) => {
   return { r, c, at: [X0 + c * S, Y0 + r * S] };
 });
 
+/** The order errors walk the qubits in: centre first, then about. */
+export const ORDER = [4, 0, 5, 7, 3, 2, 8, 1, 6];
+
 const q = (r: number, c: number) => r * 3 + c;
 
 type Face =

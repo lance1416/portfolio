@@ -9,6 +9,7 @@ import {
   type FigureLayout,
   facePath,
   type Ink,
+  ORDER,
   outputEnd,
   type Point,
   QUBITS,
@@ -30,9 +31,6 @@ const FACE_OPACITY = {
   light: { Z: 0.3, X: 0.45 },
   dark: { Z: 0.65, X: 0.55 },
 };
-
-/** The order the button walks the qubits in: centre first, then about. */
-const ORDER = [4, 0, 5, 7, 3, 2, 8, 1, 6];
 
 type Fault = { qubit: number; run: number };
 

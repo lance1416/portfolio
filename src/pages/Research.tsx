@@ -3,6 +3,7 @@ import { PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
 import { SurfaceCodeFigure } from '@/components/SurfaceCodeFigure';
 import { awardsData, dissertationData, educationData } from '@/data/research';
+import { LATTICE_H, LATTICE_LABEL, LATTICE_W, lattice } from '@/scene/lattice';
 import {
   RADCLIFFE_CAT_BOX,
   RADCLIFFE_H,
@@ -65,7 +66,19 @@ export default function Research() {
     dissertationData;
   return (
     <>
-      <PageTop title="Research and education" />
+      <PageTop
+        title="Research and education"
+        object={
+          <PixelScene
+            scene={lattice}
+            width={LATTICE_W}
+            height={LATTICE_H}
+            label={LATTICE_LABEL}
+            // 4×, and 6× from md.
+            className="h-33 w-27 md:h-49.5 md:w-40.5"
+          />
+        }
+      />
 
       <div className="container-page">
         <section className="grid gap-x-8 gap-y-10 pt-14 lg:grid-cols-12 lg:pt-20">
