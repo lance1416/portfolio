@@ -35,6 +35,9 @@ function load(): readonly CatSpot[] {
   }
 }
 
+/** What prerendered HTML shows: this browser's finds load on hydration. */
+const NONE: readonly CatSpot[] = [];
+
 let found = load();
 
 export function findCat(spot: CatSpot) {
@@ -64,5 +67,6 @@ export function useCatsFound() {
       };
     },
     () => found,
+    () => NONE,
   );
 }

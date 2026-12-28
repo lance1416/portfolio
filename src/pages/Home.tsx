@@ -8,7 +8,7 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Page } from '@/components/Page';
 import { RollLine } from '@/components/RollLine';
 import { Section } from '@/components/Section';
@@ -22,6 +22,7 @@ import {
   SELECTED_WORK_PERIOD,
 } from '@/data/home';
 import { profile } from '@/data/profile';
+import { pageMeta } from '@/utils/meta';
 import { fadeUp } from '@/utils/variants';
 
 /** Inline `role-scope` colour, lightened in dark mode like every item colour. */
@@ -186,6 +187,13 @@ function IndexList({ compact = false }: { compact?: boolean }) {
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
+
+export const meta = () =>
+  pageMeta({
+    description:
+      'Research engineer working across formal mathematics and production systems: quantum error correction and ZX-calculus at Oxford, AI interpretability, Rust kernels, and full-stack product engineering.',
+    path: '/',
+  });
 
 export default function Home() {
   return (

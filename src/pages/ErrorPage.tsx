@@ -1,7 +1,7 @@
 import { RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import { type ComponentType, lazy, Suspense } from 'react';
-import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom';
+import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { Page } from '@/components/Page';
 import { PageHeader } from '@/components/PageHeader';
 import { fadeUp } from '@/utils/variants';

@@ -29,5 +29,6 @@ export function useOneScreen() {
       };
     },
     () => count > 0,
+    () => false,
   );
 }

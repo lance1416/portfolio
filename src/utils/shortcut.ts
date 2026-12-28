@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 /** True on macOS, iPadOS and iOS, where the palette shortcut is ⌘K rather than Ctrl+K. */
 export function isApplePlatform(nav: Navigator = navigator): boolean {
   const platform =
@@ -16,4 +18,17 @@ export function paletteShortcut(apple = isApplePlatform()) {
     : { label: 'Ctrl K', aria: 'Control+K' };
 }
 
-export const PALETTE_SHORTCUT = paletteShortcut();
+const noChange = () => () => {};
+const SHORTCUTS = {
+  apple: paletteShortcut(true),
+  other: paletteShortcut(false),
+};
+
+/** Prerendered as ⌘K; corrected on hydration for other platforms. */
+export function usePaletteShortcut() {
+  return useSyncExternalStore(
+    noChange,
+    () => (isApplePlatform() ? SHORTCUTS.apple : SHORTCUTS.other),
+    () => SHORTCUTS.apple,
+  );
+}

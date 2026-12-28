@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { boxStyle, HiddenCat } from '@/components/HiddenCat';
 import { Page } from '@/components/Page';
 import { PageHeader } from '@/components/PageHeader';
@@ -16,7 +16,14 @@ import {
   signBox,
   signpost,
 } from '@/scene/signpost';
+import { pageMeta } from '@/utils/meta';
 import { fadeUp } from '@/utils/variants';
+
+export const meta = () =>
+  pageMeta({
+    title: 'Page not found',
+    description: 'There is nothing at this address.',
+  });
 
 export default function NotFound() {
   return (

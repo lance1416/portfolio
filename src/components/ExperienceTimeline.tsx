@@ -1,12 +1,8 @@
 import { motion } from 'motion/react';
 import type { CSSProperties, MouseEvent } from 'react';
 import { type ExperienceItem, roleSpan } from '@/data/experience';
-import {
-  formatPeriod,
-  monthName,
-  nowMonthPosition,
-  yearOf,
-} from '@/utils/months';
+import { useNow } from '@/hooks/useNow';
+import { formatPeriod, monthName, yearOf } from '@/utils/months';
 import { DURATION, timed } from '@/utils/variants';
 
 /**
@@ -43,7 +39,7 @@ function jumpToEntry(e: MouseEvent<HTMLAnchorElement>, id: string) {
  * so overlapping roles read at a glance. Each bar links to its entry below.
  */
 export function ExperienceTimeline({ jobs }: { jobs: ExperienceItem[] }) {
-  const now = nowMonthPosition();
+  const now = useNow();
   const spans = jobs.map((job) => roleSpan(job, now));
 
   // Axis runs from the January before the earliest role to the end of the

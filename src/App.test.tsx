@@ -1,9 +1,19 @@
 import { act, render, screen } from '@testing-library/react';
 import { MotionConfig } from 'motion/react';
 import { StrictMode } from 'react';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '@/App';
+import { CommandPaletteProvider } from '@/context/CommandPaletteContext';
+import { TerminalProvider } from '@/context/TerminalContext';
 import { ThemeProvider } from '@/context/ThemeContext';
+import MainLayout from '@/layouts/MainLayout';
+import ErrorPage from '@/pages/ErrorPage';
+import Experience from '@/pages/Experience';
+import Home from '@/pages/Home';
+import NotFound from '@/pages/NotFound';
+import Projects from '@/pages/Projects';
+import Research from '@/pages/Research';
 
 function navigate(path: string) {
   act(() => {
@@ -12,12 +22,32 @@ function navigate(path: string) {
   });
 }
 
+/** The tree in `src/routes.ts`, without the framework's build step. */
+const createRouter = () =>
+  createBrowserRouter([
+    {
+      Component: MainLayout,
+      ErrorBoundary: ErrorPage,
+      children: [
+        { index: true, Component: Home },
+        { path: 'experience', Component: Experience },
+        { path: 'projects', Component: Projects },
+        { path: 'research', Component: Research },
+        { path: '*', Component: NotFound },
+      ],
+    },
+  ]);
+
 function renderApp() {
   return render(
     <StrictMode>
       <MotionConfig reducedMotion="user">
         <ThemeProvider>
-          <App />
+          <TerminalProvider>
+            <CommandPaletteProvider>
+              <RouterProvider router={createRouter()} />
+            </CommandPaletteProvider>
+          </TerminalProvider>
         </ThemeProvider>
       </MotionConfig>
     </StrictMode>,

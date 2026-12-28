@@ -5,6 +5,15 @@ import { ProjectRing } from '@/components/ProjectRing';
 import { ProjectStrip } from '@/components/ProjectStrip';
 import { projectsData } from '@/data/projects';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { pageMeta } from '@/utils/meta';
+
+export const meta = () =>
+  pageMeta({
+    title: 'Projects',
+    description:
+      'Projects by Sinan Li: a study platform, a self-hosted workspace, a Rust kernel and a 3D puzzle game.',
+    path: '/projects',
+  });
 
 export default function Projects() {
   // The one-screen 3D ring needs a landscape screen with room for two columns

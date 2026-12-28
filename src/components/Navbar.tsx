@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
 import { useTerminal } from '@/context/TerminalContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -17,7 +17,7 @@ import { NAV_LINKS } from '@/data/navigation';
 import { profile } from '@/data/profile';
 import { useScrollLock } from '@/hooks/useScrollLock';
 import { cn } from '@/utils/cn';
-import { PALETTE_SHORTCUT } from '@/utils/shortcut';
+import { usePaletteShortcut } from '@/utils/shortcut';
 import { DURATION, SPRING, timed } from '@/utils/variants';
 import { IconSwap } from './IconSwap';
 
@@ -73,6 +73,7 @@ export function Navbar() {
   const closeMobileMenu = () => setMenuOpenedAt(null);
   const { toggleTerminal } = useTerminal();
   const { open } = useCommandPalette();
+  const shortcut = usePaletteShortcut();
   const { toggleTheme, isDark } = useTheme();
   const theme = themeAction(isDark);
 
@@ -143,7 +144,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={openCommandPalette}
-              aria-keyshortcuts={PALETTE_SHORTCUT.aria}
+              aria-keyshortcuts={shortcut.aria}
               // after: extends the 33px button to a 41px hit area
               className="group relative hidden sm:flex after:absolute after:inset-x-0 after:-inset-y-1 items-center gap-2 rounded-full bg-white/50 pl-3 pr-2 py-2 text-xs font-medium text-zinc-500 shadow-border transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:bg-zinc-800/50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
@@ -151,7 +152,7 @@ export function Navbar() {
               <span>Menu</span>
               {/* Touch-first devices (an iPad without a keyboard) have no shortcut to show. */}
               <kbd className="rounded bg-zinc-200/50 px-1.5 py-0.5 font-sans text-[10px] text-zinc-600 transition-colors group-hover:text-zinc-700 pointer-coarse:hidden dark:text-zinc-400 dark:bg-zinc-700/50 dark:group-hover:text-zinc-300">
-                {PALETTE_SHORTCUT.label}
+                {shortcut.label}
               </kbd>
             </button>
 

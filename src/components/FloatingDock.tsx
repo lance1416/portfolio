@@ -12,7 +12,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { ACTION_LABELS, themeAction } from '@/data/actions';
 import { CAT_SPOTS, useCatsFound } from '@/utils/cats';
 import { openResume } from '@/utils/resume';
-import { PALETTE_SHORTCUT } from '@/utils/shortcut';
+import { usePaletteShortcut } from '@/utils/shortcut';
 import { SPRING } from '@/utils/variants';
 
 // Only once every hiding place is found, so it loads on demand.
@@ -75,6 +75,7 @@ function DockItem({
 
 export function FloatingDock() {
   const { toggleTerminal } = useTerminal();
+  const shortcut = usePaletteShortcut();
   const { open: openCommandPalette } = useCommandPalette();
   const { toggleTheme, isDark } = useTheme();
   const theme = themeAction(isDark);
@@ -99,7 +100,7 @@ export function FloatingDock() {
       <DockItem
         icon={Search}
         label={ACTION_LABELS.search}
-        shortcut={PALETTE_SHORTCUT}
+        shortcut={shortcut}
         onClick={openCommandPalette}
       />
 

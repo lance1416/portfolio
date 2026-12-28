@@ -2,6 +2,7 @@ import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 
 /** Whether the page is long enough to scroll at all. */
 const canScroll = () =>
+  typeof document !== 'undefined' &&
   document.documentElement.scrollHeight > window.innerHeight + 1;
 
 export function ScrollProgress() {

@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import type { CSSProperties, ReactNode } from 'react';
 import { type ExperienceItem, roleSpan } from '@/data/experience';
+import { useNow } from '@/hooks/useNow';
 import { cn } from '@/utils/cn';
 import { formatDuration, formatPeriod } from '@/utils/months';
 import { fadeUp, revealOnScroll } from '@/utils/variants';
@@ -17,7 +18,7 @@ export function ExperienceEntry({
   /** Something extra under the dates (the current role's desk scene). */
   rail?: ReactNode;
 }) {
-  const { months } = roleSpan(job);
+  const { months } = roleSpan(job, useNow());
   const [lead, ...details] = job.description;
 
   return (

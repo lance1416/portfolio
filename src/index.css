@@ -31,19 +31,21 @@
   size-adjust: 99.9837%;
 }
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* Short screens, i.e. phones on their side: tighter chrome so content shows. */
 @custom-variant short (@media (max-height: 480px));
 
 @theme {
   --font-display:
-    "Playfair Display Variable", "Playfair Display Fallback", Georgia, "Times New Roman", serif;
+    "Playfair Display Variable", "Playfair Display Fallback", Georgia,
+    "Times New Roman", serif;
   --font-sans:
-    "Inter Variable", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
+    "Inter Variable", "Inter Fallback", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono Fallback", "SF Mono", "Fira Code", ui-monospace, monospace;
+    "JetBrains Mono Variable", "JetBrains Mono Fallback", "SF Mono",
+    "Fira Code", ui-monospace, monospace;
 
   /* Quantum indigo — derived from Oxford blue, calibrated for screen */
   --color-accent: oklch(42% 0.22 268);
@@ -153,7 +155,7 @@
 
   /* Grain overlay — fixed so it doesn't scroll with content */
   body::before {
-    content: '';
+    content: "";
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -166,7 +168,6 @@
   .dark body::before {
     opacity: 0.06;
   }
-
 
   h1,
   h2,
@@ -241,7 +242,11 @@
 
   /* OpenType refinements for display type — oldstyle numerals, ligatures, optical sizing */
   .font-display {
-    font-feature-settings: 'onum' 1, 'liga' 1, 'kern' 1, 'calt' 1;
+    font-feature-settings:
+      "onum" 1,
+      "liga" 1,
+      "kern" 1,
+      "calt" 1;
     font-optical-sizing: auto;
   }
 

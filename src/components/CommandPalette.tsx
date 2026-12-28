@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
 import { useTheme } from '@/context/ThemeContext';
 import { ACTION_LABELS, themeAction } from '@/data/actions';

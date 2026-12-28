@@ -8,6 +8,15 @@ import { SurfaceCodeFigure } from '@/components/SurfaceCodeFigure';
 import { UniversityCollege } from '@/components/UniversityCollege';
 import { awardsData, dissertationData, educationData } from '@/data/research';
 import { cn } from '@/utils/cn';
+import { pageMeta } from '@/utils/meta';
+
+export const meta = () =>
+  pageMeta({
+    title: 'Research',
+    description:
+      'Sinan Li’s research on quantum error correction at Oxford, education and awards.',
+    path: '/research',
+  });
 
 export default function Research() {
   const { institution, year, supervisor, title, abstract, tags } =

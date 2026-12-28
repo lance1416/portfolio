@@ -9,5 +9,7 @@ export function useMediaQuery(query: string): boolean {
       return () => media.removeEventListener('change', onChange);
     },
     () => window.matchMedia(query).matches,
+    // Prerendered HTML can't know the screen: nothing matches until hydration.
+    () => false,
   );
 }

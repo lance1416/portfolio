@@ -1,10 +1,6 @@
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import {
-  createMemoryRouter,
-  RouterProvider,
-  useLocation,
-} from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { CommandPaletteProvider } from '@/context/CommandPaletteContext';
 import { TerminalProvider } from '@/context/TerminalContext';
 import { ThemeProvider } from '@/context/ThemeContext';

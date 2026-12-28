@@ -5,10 +5,19 @@ import { LateDesk } from '@/components/LateDesk';
 import { Page } from '@/components/Page';
 import { PageHeader } from '@/components/PageHeader';
 import { experienceData } from '@/data/experience';
+import { pageMeta } from '@/utils/meta';
 import { fadeUp } from '@/utils/variants';
 
 // The first role that's still going (no end date).
 const current = experienceData.find((job) => !job.end);
+
+export const meta = () =>
+  pageMeta({
+    title: 'Experience',
+    description:
+      'Where Sinan Li has worked: a study platform, an AI research startup and the University of Toronto.',
+    path: '/experience',
+  });
 
 export default function Experience() {
   return (

@@ -43,7 +43,7 @@ export default defineConfig({
   ],
   // Tests run against the production build, like the deployed site.
   webServer: {
-    command: `pnpm build && pnpm preview --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `pnpm build && pnpm preview ${PORT}`,
     url: ORIGIN,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
