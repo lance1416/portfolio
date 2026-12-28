@@ -62,7 +62,7 @@ test('the search dialog keeps focus, and gives it back on Escape', async ({
   await page.keyboard.press('Enter');
   await expect(page.getByRole('combobox')).toBeFocused();
   await page.keyboard.type('rust');
-  await expect(page.getByRole('option')).toHaveText(['KidneyOS']);
+  await expect(page.getByRole('option')).toHaveText(['KidneyOS Rust']);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(opener).toBeFocused();

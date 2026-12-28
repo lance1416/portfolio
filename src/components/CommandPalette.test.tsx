@@ -9,7 +9,8 @@ const toggle = () =>
     fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
   });
 const input = () => screen.getByRole('combobox');
-const names = () => screen.getAllByRole('option').map((o) => o.textContent);
+const names = () =>
+  screen.getAllByRole('option').map((o) => o.textContent?.trim());
 const location = () => screen.getByTestId('location').textContent;
 
 function setup() {
@@ -29,8 +30,29 @@ describe('CommandPalette', () => {
   it('finds a project by what it was built with', async () => {
     const user = setup();
     await user.type(input(), 'rust');
-    expect(names()).toEqual(['KidneyOS']);
+    expect(names()).toEqual(['KidneyOS Rust']);
   });
+
+  it.each([
+    [
+      'python',
+      [
+        'Projects Fault-tolerant job runner, PetPal',
+        'Experience Fabrial Labs',
+        'Research Dissertation',
+      ],
+    ],
+    ['petpal', ['Projects PetPal']],
+    ['stim', ['Research Dissertation']],
+    ['research', ['Experience Fabrial Labs', 'Research']],
+  ])(
+    'finds the pages that mention %s, and says where',
+    async (query, pages) => {
+      const user = setup();
+      await user.type(input(), query);
+      expect(names()).toEqual(pages);
+    },
+  );
 
   it('goes to the option chosen with the arrow keys and Enter', async () => {
     const user = setup();
