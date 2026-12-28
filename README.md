@@ -1,64 +1,39 @@
-# Portfolio — Sinan Li
+# Sinan Li's portfolio
 
-Personal portfolio site. A single-page React app covering experience, projects,
-and research, with a command palette, a "terminal mode" that renders the
-underlying data as JSON, light/dark theming, and editorial typography.
+The source of [lance1416.com](https://www.lance1416.com): projects, experience
+and research, on a pixel-art desk where each object is a project.
 
-Live at **[lance1416.com](https://www.lance1416.com)**.
+## Running it
 
-## Tech stack
-
-- **React 19** + **TypeScript** + **Vite**
-- **Tailwind CSS v4** (configured entirely in `src/index.css` via `@theme`)
-- **Motion** (`motion/react`, formerly Framer Motion) for transitions and micro-interactions
-- **React Router** for routing
-- **Vitest** + **Testing Library** (jsdom) for unit/component tests, **Playwright** for end-to-end tests
-- **Biome** for linting/formatting, **Husky** + **commitlint** for git hooks
-
-## Getting started
+Needs Node 24 or later and pnpm.
 
 ```bash
 pnpm install
-pnpm dev        # start the dev server
-pnpm build      # type-check (tsc -b) and build for production
-pnpm preview    # preview the production build
+pnpm dev
 ```
 
-## Scripts
+| Script           | What it does                                                 |
+| ---------------- | ------------------------------------------------------------ |
+| `pnpm dev`       | Development server                                           |
+| `pnpm build`     | Type-check, then write the static site to `dist`             |
+| `pnpm preview`   | Serve `dist` by Cloudflare Pages' rules                      |
+| `pnpm check`     | Lint, format and sort imports, fixing what it can            |
+| `pnpm test:run`  | Unit tests                                                   |
+| `pnpm test:e2e`  | Browser and accessibility tests against the build            |
+| `pnpm og-images` | Retake the link-preview images (with `pnpm preview` running) |
 
-| Script          | Description                                |
-| --------------- | ------------------------------------------ |
-| `pnpm dev`      | Start the Vite dev server with HMR         |
-| `pnpm build`    | Type-check and produce a production build  |
-| `pnpm preview`  | Serve the production build locally         |
-| `pnpm lint`     | Lint with Biome                            |
-| `pnpm format`   | Format with Biome                          |
-| `pnpm check`    | Lint, format, and organize imports (write) |
-| `pnpm test`     | Run Vitest in watch mode                   |
-| `pnpm test:run` | Run the test suite once                    |
-| `pnpm test:e2e` | Run Playwright end-to-end tests            |
+## How it works
 
-## Project structure
+- **React Router in framework mode** renders every page to HTML at build time,
+  so pages work without JavaScript. `react-router.config.ts` lists the pages,
+  and writes the sitemap.
+- **Content is data.** Projects, jobs, education and awards are typed arrays in
+  `src/data/`. A new project also needs a pixel scene and a preview image.
+- **Pixel scenes** are small canvas programs in `src/scene/`, drawn by
+  `PixelScene`. They stop when off screen, when paused in the header, and under
+  reduced motion.
+- **Styles** are Tailwind 4, with the colours and type sizes in `src/index.css`.
+- **The terminal** (`src/terminal/`) serves the same data as a small shell.
 
-```
-src/
-  components/   Reusable UI (Navbar, CommandPalette, FloatingDock, cards…)
-  context/      React contexts (Theme, Terminal mode, Command palette)
-  data/         Content as typed data (profile, home, nav, experience, projects, research)
-  hooks/        Custom hooks (useScrollLock, useMediaQuery)
-  layouts/      MainLayout — shared chrome around routed pages
-  pages/        Route-level views (Home, Experience, Projects, Research…)
-  utils/        Helpers (cn, motion variants)
-  index.css     Tailwind v4 theme + base/utility layers
-```
-
-Editing content (jobs, projects, education, awards) means editing the typed
-arrays under `src/data/` — no component changes required.
-
-## Conventions
-
-- Imports use the `@/` alias for anything outside the current directory.
-- Theme is owned by `ThemeProvider`; read/toggle it via `useTheme()` rather than
-  touching the `dark` class directly.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
-  (enforced by commitlint).
+Cloudflare Pages builds and deploys every push. CI only checks. Commits follow
+[Conventional Commits](https://www.conventionalcommits.org/).
