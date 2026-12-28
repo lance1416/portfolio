@@ -51,6 +51,7 @@ export default function NotFound() {
           />
         ))}
         <PetCat
+          spot="notFound"
           box={CAT_BOX}
           sceneW={SCENE_W}
           sceneH={SCENE_H}

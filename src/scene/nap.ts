@@ -1,14 +1,17 @@
 /**
  * The cat asleep, curled into a loaf with its tail wrapped round the front,
- * z's drifting up: it naps on the footer. Petting it (`wake`) opens its eyes
+ * z's drifting up: in the cabinet's first empty compartment, and on the
+ * footer once it has been found everywhere. Petting it (`wake`) opens its eyes
  * for a moment, and they follow the pointer like the other cats'.
  */
 import { CAT_COLORS, PUPIL } from './cat';
-import { px, type SceneFactory } from './engine';
+import { type Box, px, type SceneFactory } from './engine';
 import { pointerIn } from './pointer';
 
 export const NAP_W = 17;
 export const NAP_H = 14;
+/** The cat, without the z's. */
+export const NAP_BOX: Box = { x: 0, y: 4, w: 13, h: 10 };
 
 // `b` body, `l` pale face and chest, `s` shade (and closed eyes), `i` inside
 // the ears, `n` nose, `t` tail; `e` marks where open eyes go.

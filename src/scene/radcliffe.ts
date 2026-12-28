@@ -1,8 +1,7 @@
 /**
- * Research's egg, under Oxford's dates: the Radcliffe Camera in the drizzle
- * (Oxford's sky on Home drizzles too) — the lead dome and its lantern, the
- * columned drum with a few windows lit, and the cat sitting beside it on
- * the wet cobbles. Night in the dark theme, dusk in the light one.
+ * Oxford's picture: the Radcliffe Camera in the drizzle — the lead dome and
+ * its lantern, the columned drum with a few windows lit, and the cat beside
+ * it on the wet cobbles, dry under an umbrella.
  */
 import { CAT_H, CAT_W, drawCat } from './cat';
 import {
@@ -33,7 +32,7 @@ export const RADCLIFFE_CAT_BOX: Box = {
 };
 
 export const RADCLIFFE_LABEL =
-  'Pixel art: the Radcliffe Camera in Oxford on a drizzly evening, with a cat sitting beside it';
+  'Pixel art: the Radcliffe Camera in Oxford on a drizzly evening, with a cat under an umbrella beside it';
 
 interface Palette {
   sky: [string, string];
@@ -62,6 +61,18 @@ const PALETTES: Record<Mood, Palette> = {
 };
 
 const LIT = '#ffcf6e';
+
+/** The umbrella: rows of its canopy from the top, as [x, width, colour]. */
+const CANOPY: [number, number, string][] = [
+  [43, 3, '#b83a3a'],
+  [40, 9, '#d0605a'],
+  [38, 13, '#d0605a'],
+  [37, 15, '#b83a3a'],
+];
+const CANOPY_TOP = 14;
+/** Whether a drop here would have hit the umbrella first. */
+const sheltered = (x: number, y: number) =>
+  y > CANOPY_TOP && x >= 37 && x < RADCLIFFE_W;
 
 function rect(ctx: Ctx, x: number, y: number, w: number, h: number, c: string) {
   ctx.fillStyle = c;
@@ -95,6 +106,12 @@ function paint(ctx: Ctx, pal: Palette) {
   // The rusticated ground storey.
   rect(ctx, 12, 21, 25, GROUND - 21, pal.stone[1]);
   for (let y = 22; y < GROUND; y += 2) rect(ctx, 12, y, 25, 1, pal.stone[0]);
+
+  // The umbrella's pole and canopy.
+  rect(ctx, 50, CANOPY_TOP + 4, 1, GROUND - CANOPY_TOP - 4, '#6b4a2e');
+  CANOPY.forEach(([x, w, color], i) => {
+    rect(ctx, x, CANOPY_TOP + i, w, 1, color);
+  });
 
   // Wet cobbles.
   rect(ctx, 0, GROUND, RADCLIFFE_W, RADCLIFFE_H - GROUND, pal.ground);
@@ -134,6 +151,7 @@ export const radcliffe: SceneFactory = (ctx, mood) => {
 
       ctx.globalAlpha = 0.45;
       for (const d of drops) {
+        if (sheltered(d.x, d.y)) continue;
         px(ctx, d.x, d.y, pal.rain);
         px(ctx, d.x + 0.3, d.y - 1, pal.rain);
       }

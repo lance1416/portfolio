@@ -7,10 +7,9 @@ import {
   useState,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { PixelScene } from '@/components/PixelScene';
+import { CatStatus } from '@/components/CatStatus';
 import { useTerminal } from '@/context/TerminalContext';
 import { useTheme } from '@/context/ThemeContext';
-import { catPortrait, PORTRAIT_H, PORTRAIT_W } from '@/scene/catPortrait';
 import { display, pathForRoute } from '@/terminal/fs';
 import {
   complete,
@@ -95,15 +94,7 @@ function Block({
         </dl>
       );
     case 'cat':
-      return (
-        <PixelScene
-          scene={catPortrait}
-          width={PORTRAIT_W}
-          height={PORTRAIT_H}
-          label="Yuyuan, a lilac British Shorthair, in pixel art"
-          className="my-1 h-[60px] w-[65px]"
-        />
-      );
+      return <CatStatus />;
     case 'error':
       return <div className="text-rose-400">{output.text}</div>;
     case 'json':

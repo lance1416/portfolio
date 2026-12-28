@@ -42,6 +42,18 @@
   --text-lead: 1.125rem;
   --text-lead--line-height: 1.5;
 
+  /* How many cats have been found: stays long enough to read, then goes. */
+  --animate-found: found 3s steps(12) forwards;
+  @keyframes found {
+    80% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
   /* A petted cat's heart: up, then gone. */
   --animate-heart: heart 900ms steps(9) forwards;
   @keyframes heart {

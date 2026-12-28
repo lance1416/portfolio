@@ -38,6 +38,7 @@ const SCENES: Record<string, React.ReactNode> = {
         className="h-full w-full"
       />
       <PetCat
+        spot="research"
         box={RADCLIFFE_CAT_BOX}
         sceneW={RADCLIFFE_W}
         sceneH={RADCLIFFE_H}

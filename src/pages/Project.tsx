@@ -1,10 +1,11 @@
 import { Link, useLocation } from 'react-router';
 import { PageTop } from '@/components/PageTop';
+import { PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
 import { ProjectImage } from '@/components/ProjectImage';
 import { StorageStack } from '@/components/StorageStack';
 import { projectPath, projects } from '@/data/projects';
-import { BENCH_OBJECTS } from '@/scene/workbench';
+import { OBJECTS } from '@/scene/objects';
 import { pageMeta } from '@/utils/meta';
 
 /** The project at an address (routes.ts makes one route per project). */
@@ -26,13 +27,15 @@ export const meta = ({ location }: { location: { pathname: string } }) => {
   });
 };
 
-/** A project's object, standing on the desk at the top of its page. */
+/**
+ * A project's object, standing on the desk at the top of its page, with the
+ * cat if it's there.
+ */
 function DeskObject({ id }: { id: string }) {
-  const object = BENCH_OBJECTS.find((o) => o.id === id);
+  const object = OBJECTS[id]?.page;
   if (!object) return null;
-  const { w, h } = object.box;
-  // Small objects at 8×, tall ones at 6×; both smaller on phones.
-  const [small, large] = h > 20 ? [4, 6] : [6, 8];
+  const { scene, w, h, scale, cat } = object;
+  const [small, large] = scale;
   return (
     <div
       style={
@@ -43,14 +46,15 @@ function DeskObject({ id }: { id: string }) {
           '--md-h': `${h * large}px`,
         } as React.CSSProperties
       }
-      className="h-(--h) w-(--w) md:h-(--md-h) md:w-(--md-w)"
+      className="relative h-(--h) w-(--w) md:h-(--md-h) md:w-(--md-w)"
     >
       <PixelScene
-        scene={object.scene}
+        scene={scene}
         width={w}
         height={h}
         className="h-full w-full"
       />
+      {cat && <PetCat spot={cat.spot} box={cat.box} sceneW={w} sceneH={h} />}
     </div>
   );
 }

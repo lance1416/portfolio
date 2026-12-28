@@ -1,7 +1,7 @@
 /**
  * Evogami's object on the desk: a paper crane in the game's white and gold,
- * swinging on a thread from the desk lamp like a cat toy, and the cat
- * watching it go back and forth.
+ * swinging on a thread from the desk lamp like a cat toy. On Evogami's own
+ * page the cat watches it go back and forth.
  */
 import { CAT_H, CAT_W, drawCat } from './cat';
 import { type Box, type Mood, px, rect, type SceneFactory } from './engine';
@@ -40,70 +40,76 @@ const OUTLINE = '#9a7a32';
 const PIVOT = { x: 24, y: 9 };
 const THREAD = 12;
 
-export const paperCrane: SceneFactory = (ctx, mood) => {
-  let t = 0;
-  return {
-    update(dt) {
-      t += dt;
-    },
-    render() {
-      ctx.clearRect(0, 0, CRANE_W, CRANE_H);
+const draw =
+  (cat: boolean): SceneFactory =>
+  (ctx, mood) => {
+    let t = 0;
+    return {
+      update(dt) {
+        t += dt;
+      },
+      render() {
+        ctx.clearRect(0, 0, CRANE_W, CRANE_H);
 
-      // The lamp: a base, a post, an arm and a shade over its bulb.
-      rect(ctx, 0, 38, 11, 2, METAL[mood]);
-      rect(ctx, 5, 6, 1, 32, METAL[mood]);
-      rect(ctx, 5, 5, 17, 1, METAL[mood]);
-      rect(ctx, 21, 3, 7, 2, '#f2c15b');
-      rect(ctx, 19, 5, 11, 2, '#f2c15b');
-      rect(ctx, 21, 7, 7, 1, '#fff1c4');
+        // The lamp: a base, a post, an arm and a shade over its bulb.
+        rect(ctx, 0, 38, 11, 2, METAL[mood]);
+        rect(ctx, 5, 6, 1, 32, METAL[mood]);
+        rect(ctx, 5, 5, 17, 1, METAL[mood]);
+        rect(ctx, 21, 3, 7, 2, '#f2c15b');
+        rect(ctx, 19, 5, 11, 2, '#f2c15b');
+        rect(ctx, 21, 7, 7, 1, '#fff1c4');
 
-      // A pendulum: the thread swings, the crane hangs from its end.
-      const angle = Math.sin(t * 1.5) * 0.22;
-      const end = {
-        x: PIVOT.x + Math.sin(angle) * THREAD,
-        y: PIVOT.y + Math.cos(angle) * THREAD,
-      };
-      ctx.globalAlpha = 0.6;
-      for (let i = 0; i <= THREAD; i++) {
-        const k = i / THREAD;
-        px(
-          ctx,
-          PIVOT.x + (end.x - PIVOT.x) * k,
-          PIVOT.y + (end.y - PIVOT.y) * k,
-          mood === 'night' ? '#b4bcd0' : '#4a5268',
-        );
-      }
-      ctx.globalAlpha = 1;
-      const left = Math.round(end.x) - HOLD;
-      const top = Math.round(end.y) + 1;
-      const filled = (dx: number, dy: number) =>
-        (CRANE[dy]?.[dx] ?? '.') !== '.';
-      // Outline first: every empty pixel touching the crane.
-      for (let dy = -1; dy <= CRANE.length; dy++) {
-        for (let dx = -1; dx <= CRANE[0].length; dx++) {
-          if (filled(dx, dy)) continue;
-          if (
-            filled(dx - 1, dy) ||
-            filled(dx + 1, dy) ||
-            filled(dx, dy - 1) ||
-            filled(dx, dy + 1)
-          ) {
-            px(ctx, left + dx, top + dy, OUTLINE);
+        // A pendulum: the thread swings, the crane hangs from its end.
+        const angle = Math.sin(t * 1.5) * 0.22;
+        const end = {
+          x: PIVOT.x + Math.sin(angle) * THREAD,
+          y: PIVOT.y + Math.cos(angle) * THREAD,
+        };
+        ctx.globalAlpha = 0.6;
+        for (let i = 0; i <= THREAD; i++) {
+          const k = i / THREAD;
+          px(
+            ctx,
+            PIVOT.x + (end.x - PIVOT.x) * k,
+            PIVOT.y + (end.y - PIVOT.y) * k,
+            mood === 'night' ? '#b4bcd0' : '#4a5268',
+          );
+        }
+        ctx.globalAlpha = 1;
+        const left = Math.round(end.x) - HOLD;
+        const top = Math.round(end.y) + 1;
+        const filled = (dx: number, dy: number) =>
+          (CRANE[dy]?.[dx] ?? '.') !== '.';
+        // Outline first: every empty pixel touching the crane.
+        for (let dy = -1; dy <= CRANE.length; dy++) {
+          for (let dx = -1; dx <= CRANE[0].length; dx++) {
+            if (filled(dx, dy)) continue;
+            if (
+              filled(dx - 1, dy) ||
+              filled(dx + 1, dy) ||
+              filled(dx, dy - 1) ||
+              filled(dx, dy + 1)
+            ) {
+              px(ctx, left + dx, top + dy, OUTLINE);
+            }
           }
         }
-      }
-      CRANE.forEach((row, dy) => {
-        [...row].forEach((ch, dx) => {
-          if (ch !== '.')
-            px(ctx, left + dx, top + dy, COLORS[ch as 'w' | 'v' | 'g']);
+        CRANE.forEach((row, dy) => {
+          [...row].forEach((ch, dx) => {
+            if (ch !== '.')
+              px(ctx, left + dx, top + dy, COLORS[ch as 'w' | 'v' | 'g']);
+          });
         });
-      });
 
-      // The cat only has eyes for the crane.
-      drawCat(ctx, CRANE_CAT_BOX.x, CRANE_CAT_BOX.y, t, {
-        x: end.x,
-        y: end.y + 3,
-      });
-    },
+        if (!cat) return;
+        // It only has eyes for the crane.
+        drawCat(ctx, CRANE_CAT_BOX.x, CRANE_CAT_BOX.y, t, {
+          x: end.x,
+          y: end.y + 3,
+        });
+      },
+    };
   };
-};
+
+export const paperCrane = draw(false);
+export const craneAndCat = draw(true);

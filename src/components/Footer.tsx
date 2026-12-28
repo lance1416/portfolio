@@ -1,33 +1,64 @@
 import { PetCat } from '@/components/PetCat';
+import { PixelIcon } from '@/components/PixelIcon';
 import { PixelScene } from '@/components/PixelScene';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
 import { useTerminal } from '@/context/TerminalContext';
 import { profile } from '@/data/profile';
-import { NAP_H, NAP_W, nap, wake } from '@/scene/nap';
+import { NAP_BOX, NAP_H, NAP_W, nap, wake } from '@/scene/nap';
+import { CAT_SPOTS, useCatsFound } from '@/utils/cats';
+import { cn } from '@/utils/cn';
 
 const item =
   'inline-flex min-h-11 cursor-pointer items-center font-bold underline decoration-1 underline-offset-4 hover:decoration-2';
 
-/** Contact, with the cat asleep on its top edge. */
+const PAW = ['.#.#.', '#...#', '.###.', '#####', '.###.'];
+
+/**
+ * What's on the footer's top edge: nothing, until the cat has been found
+ * once; then a paw print per hiding place, filled in as they're found; then,
+ * with all of them found, the cat itself, moved in.
+ */
+function CatCorner() {
+  const found = useCatsFound();
+  if (found.length === CAT_SPOTS.length) {
+    return (
+      <div className="relative h-14 w-17">
+        <PixelScene
+          scene={nap}
+          width={NAP_W}
+          height={NAP_H}
+          className="h-14 w-17"
+        />
+        <PetCat box={NAP_BOX} sceneW={NAP_W} sceneH={NAP_H} onPet={wake} />
+      </div>
+    );
+  }
+  if (!found.length) return null;
+  return (
+    <p className="meta flex items-center gap-3 pb-3">
+      Yuyuan: {found.length} of {CAT_SPOTS.length} found
+      <span aria-hidden="true" className="flex gap-1.5">
+        {CAT_SPOTS.map((spot) => (
+          <PixelIcon
+            key={spot}
+            bitmap={PAW}
+            className={cn('size-[15px]', !found.includes(spot) && 'opacity-30')}
+          />
+        ))}
+      </span>
+    </p>
+  );
+}
+
+/** Contact, on the desk. */
 export function Footer() {
   const { open } = useCommandPalette();
   const { openTerminal } = useTerminal();
   return (
     <footer className="no-print">
       <div className="container-page pt-24 md:pt-32">
-        <div className="relative ml-auto h-14 w-17">
-          <PixelScene
-            scene={nap}
-            width={NAP_W}
-            height={NAP_H}
-            className="h-14 w-17"
-          />
-          <PetCat
-            box={{ x: 0, y: 4, w: NAP_W - 4, h: NAP_H - 4 }}
-            sceneW={NAP_W}
-            sceneH={NAP_H}
-            onPet={wake}
-          />
+        <div className="flex h-14 items-end justify-end">
+          <CatCorner />
         </div>
       </div>
       <div className="desk-edge" />

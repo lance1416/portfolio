@@ -1,5 +1,5 @@
 /**
- * The cat that hides in every scene: Yuyuan (芋圆, "taro ball"), a family
+ * The cat that hides around the site: Yuyuan (芋圆, "taro ball"), a family
  * British Shorthair — lilac coat, paler on the face, big copper eyes, a pink
  * nose, small ears set wide on a round head, and a thick tail.
  *
@@ -97,5 +97,23 @@ export function drawCat(
   }
   for (const [dx, dy] of flick ? TAIL_FLICK : TAIL) {
     px(ctx, x + dx, y + dy, CAT_COLORS.tail);
+  }
+}
+
+/**
+ * A foreleg stretched `reach` pixels from (x, y), to the right (`dir` 1) or
+ * the left (-1): fur over shade, with a pale paw at the end.
+ */
+export function drawPaw(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  reach: number,
+  dir: 1 | -1,
+) {
+  for (let i = 0; i < reach; i++) {
+    const end = i === reach - 1;
+    px(ctx, x + i * dir, y, end ? CAT_COLORS.l : CAT_COLORS.b);
+    px(ctx, x + i * dir, y + 1, end ? CAT_COLORS.l : CAT_COLORS.s);
   }
 }
