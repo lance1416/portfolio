@@ -134,20 +134,3 @@ export function step(list: Particle[], dt: number, gravity = 0) {
     p.y += p.vy * dt;
   }
 }
-
-/** Calls `make` `rate` times a second, carrying fractional calls over. */
-export function emitter() {
-  let debt = 0;
-  return (rate: number, dt: number, make: () => void) => {
-    debt += rate * dt;
-    while (debt >= 1) {
-      debt -= 1;
-      make();
-    }
-  };
-}
-
-/** Runs a scene for a while before its first frame, so it starts mid-scene. */
-export function prewarm(scene: Scene, seconds: number) {
-  for (let i = 0; i < seconds * 60; i++) scene.update(1 / 60);
-}

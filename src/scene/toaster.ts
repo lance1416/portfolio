@@ -9,9 +9,6 @@ import { px, type SceneFactory } from './engine';
 export const TOASTER_W = 22;
 export const TOASTER_H = 16;
 
-export const TOASTER_LABEL =
-  'Pixel art: a toaster popping up a slice of cheese toast';
-
 // Side on: a rounded chrome body with a slot on top, a lever on the right
 // and two little feet. `c` chrome, `h` highlight, `d` its shade, `k` edge.
 const TOASTER = [

@@ -9,9 +9,6 @@ import { px, type SceneFactory } from './engine';
 export const DISK_W = 38;
 export const DISK_H = 16;
 
-export const DISK_LABEL =
-  'Pixel art: a hard disk seeking from track to track while Ferris the crab snaps its claws';
-
 const CASE = { fill: '#71717a', edge: '#3f3f46' };
 const PLATTER = ['#e4e4e7', '#a1a1aa'];
 const ARM = '#27272a';

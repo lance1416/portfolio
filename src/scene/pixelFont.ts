@@ -17,8 +17,6 @@ const GLYPHS: Record<string, string[]> = {
   X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
 };
 
-export const GLYPH_H = 5;
-
 /** Width of `text` in pixels: 3 per letter, 1 between. */
 export const textWidth = (text: string) => text.length * 4 - 1;
 

@@ -67,26 +67,8 @@ export const CAT_BOX: Box = {
   h: CAT_H,
 };
 
-/** Where the cat sits once the post is down. */
-export const FALLEN_CAT_BOX: Box = {
-  x: 60,
-  y: GROUND + 6 - CAT_H,
-  w: CAT_W,
-  h: CAT_H,
-};
-
-/** Each board's top-left once it's fallen into the grass. */
-const FALLEN_AT: Record<string, [number, number]> = {
-  EXPERIENCE: [24, 95],
-  PROJECTS: [126, 90],
-  RESEARCH: [112, 96],
-};
-
 export const SIGNPOST_LABEL =
   'Pixel art: a signpost at a crossroads pointing to Experience, Projects and Research, with a cat sitting on top';
-
-export const FALLEN_LABEL =
-  'Pixel art: the signpost has snapped and its boards lie in the grass; a cat sits on the fallen post';
 
 interface Palette {
   sky: string[];
@@ -123,7 +105,7 @@ const PALETTES: Record<Mood, Palette> = {
   },
 };
 
-function paintBackdrop(ctx: Ctx, pal: Palette, fallen: boolean) {
+function paintBackdrop(ctx: Ctx, pal: Palette) {
   gradientRows(ctx, 0, GROUND, pal.sky);
 
   // Far hills: a soft ridge along the horizon.
@@ -147,23 +129,13 @@ function paintBackdrop(ctx: Ctx, pal: Palette, fallen: boolean) {
     }
   }
 
-  // The post, shaded on its left; or its stump, and the rest in the grass.
-  for (let y = fallen ? GROUND - 5 : POST_TOP; y < GROUND + 1; y++) {
+  // The post, shaded on its left.
+  for (let y = POST_TOP; y < GROUND + 1; y++) {
     px(ctx, POST_X, y, pal.post[1]);
     px(ctx, POST_X + 1, y, pal.post[0]);
   }
-  if (fallen) {
-    px(ctx, POST_X + 1, GROUND - 6, pal.post[0]);
-    for (let x = 46; x < 93; x++) {
-      px(ctx, x, GROUND + 6, pal.post[0]);
-      px(ctx, x, GROUND + 7, pal.post[1]);
-    }
-  }
-
   for (const sign of SIGNS) {
-    const standing = signBox(sign);
-    const [fx, fy] = FALLEN_AT[sign.label];
-    const b = fallen ? { ...standing, x: fx, y: fy } : standing;
+    const b = signBox(sign);
     const body = sign.left
       ? { x: b.x + TIP, w: b.w - TIP }
       : { x: b.x, w: b.w - TIP };
@@ -186,16 +158,11 @@ function paintBackdrop(ctx: Ctx, pal: Palette, fallen: boolean) {
   }
 }
 
-function createSignpost(ctx: Ctx, mood: Mood, fallen: boolean): Scene {
+function createSignpost(ctx: Ctx, mood: Mood): Scene {
   const pal = PALETTES[mood];
-  const lantern = fallen
-    ? { x: POST_X + 5, y: GROUND + 2 }
-    : { x: POST_X + 2, y: 77 };
-  const cat = fallen ? FALLEN_CAT_BOX : CAT_BOX;
+  const lantern = { x: POST_X + 2, y: 77 };
   ctx.imageSmoothingEnabled = false;
-  const backdrop = layer(SCENE_W, SCENE_H, (c) =>
-    paintBackdrop(c, pal, fallen),
-  );
+  const backdrop = layer(SCENE_W, SCENE_H, (c) => paintBackdrop(c, pal));
   const rng = mulberry32(404);
   const stars = Array.from({ length: pal.stars ? 40 : 0 }, () => ({
     x: Math.floor(rng() * SCENE_W),
@@ -217,13 +184,11 @@ function createSignpost(ctx: Ctx, mood: Mood, fallen: boolean): Scene {
         px(ctx, s.x, s.y, '#dfe6ff');
       }
 
-      // The lantern on its hook (or on its side in the grass), and its
-      // light on the post and path.
+      // The lantern on its hook, and its light on the post and path.
       ctx.globalAlpha = 1;
-      if (!fallen) px(ctx, lantern.x, lantern.y - 1, pal.post[1]);
-      const [w, h] = fallen ? [3, 2] : [2, 3];
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
+      px(ctx, lantern.x, lantern.y - 1, pal.post[1]);
+      for (let y = 0; y < 3; y++) {
+        for (let x = 0; x < 2; x++) {
           px(
             ctx,
             lantern.x + x,
@@ -250,13 +215,9 @@ function createSignpost(ctx: Ctx, mood: Mood, fallen: boolean): Scene {
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
 
-      drawCat(ctx, cat.x, cat.y, t, pointerIn(ctx.canvas));
+      drawCat(ctx, CAT_BOX.x, CAT_BOX.y, t, pointerIn(ctx.canvas));
     },
   };
 }
 
-export const signpost: SceneFactory = (ctx, mood) =>
-  createSignpost(ctx, mood, false);
-
-export const fallenSignpost: SceneFactory = (ctx, mood) =>
-  createSignpost(ctx, mood, true);
+export const signpost: SceneFactory = (ctx, mood) => createSignpost(ctx, mood);
