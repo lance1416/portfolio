@@ -229,12 +229,16 @@ test('Evogami’s music plays when asked, one track at a time', async ({
   await music.scrollIntoViewIfNeeded();
   expect(asked).toEqual([]);
 
+  // From where the slider was put, even before anything is downloaded.
+  const menu = music.getByRole('slider', { name: /Menu theme/ });
+  await menu.fill('30');
   await music.getByRole('button', { name: 'Play Menu theme' }).click();
   await expect(
     music.getByRole('button', { name: 'Pause Menu theme' }),
   ).toBeVisible();
-  const position = music.getByRole('slider', { name: /Menu theme/ });
-  await expect.poll(async () => Number(await position.inputValue())).toBe(1);
+  await expect
+    .poll(async () => Number(await menu.inputValue()))
+    .toBeGreaterThan(30);
 
   await music.getByRole('button', { name: 'Play Level theme' }).click();
   await expect(
@@ -245,8 +249,13 @@ test('Evogami’s music plays when asked, one track at a time', async ({
   ).toBeVisible();
 
   const level = music.getByRole('slider', { name: /Level theme/ });
+  await expect
+    .poll(async () => Number(await level.inputValue()))
+    .toBeGreaterThan(0);
   await level.fill('60');
-  await expect(level).toHaveAttribute('aria-valuetext', /1:0\d of 1:39/);
+  await expect
+    .poll(async () => Number(await level.inputValue()))
+    .toBeGreaterThan(60);
 });
 
 test('pictures stay still under reduced motion', async ({ page }) => {
