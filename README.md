@@ -35,5 +35,8 @@ pnpm dev
 - **Styles** are Tailwind 4, with the colours and type sizes in `src/index.css`.
 - **The terminal** (`src/terminal/`) serves the same data as a small shell.
 
-Cloudflare Pages builds and deploys every push. CI only checks. Commits follow
+Cloudflare Pages builds and deploys every push. Nothing checks it on the way:
+Git hooks lint each commit, and type-check and run the unit tests before a push.
+Run the browser tests yourself with `pnpm test:e2e`; when Playwright is new or
+updated, `pnpm exec playwright install` gets its browsers first. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org/).

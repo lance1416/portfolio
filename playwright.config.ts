@@ -9,12 +9,9 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  reporter: 'list',
   use: {
     baseURL: ORIGIN,
-    trace: 'on-first-retry',
   },
   projects: [
     {
@@ -45,7 +42,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm preview ${PORT}`,
     url: ORIGIN,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: true,
     timeout: 120_000,
   },
 });
