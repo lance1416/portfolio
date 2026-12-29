@@ -14,6 +14,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json',
+  '.m4a': 'audio/mp4',
   '.pdf': 'application/pdf',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
@@ -60,7 +61,7 @@ createServer(async (request, response) => {
     file = `${file}.html`;
     body = await read(file);
   }
-  const status = body ? 200 : 404;
+  let status = body ? 200 : 404;
   if (!body) {
     file = path.join(ROOT, '404.html');
     body = await read(file);
@@ -75,6 +76,16 @@ createServer(async (request, response) => {
   ) {
     body = gzipSync(body);
     headers['Content-Encoding'] = 'gzip';
+  }
+  // Safari only plays audio that can be asked for in parts.
+  const range = request.headers.range?.match(/^bytes=(\d+)-(\d*)$/);
+  if (range && status === 200 && ext === '.m4a') {
+    const last = body.length - 1;
+    const from = Math.min(Number(range[1]), last);
+    const to = range[2] ? Math.min(Number(range[2]), last) : last;
+    status = 206;
+    headers['Content-Range'] = `bytes ${from}-${to}/${body.length}`;
+    body = body.subarray(from, to + 1);
   }
   response.writeHead(status, headers).end(body);
 }).listen(PORT, '127.0.0.1', () =>

@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { BarChart } from '@/components/BarChart';
 import { Code } from '@/components/Code';
+import { Music } from '@/components/Music';
 import { PageTop } from '@/components/PageTop';
 import { PetCat } from '@/components/PetCat';
 import { Pictures } from '@/components/Pictures';
@@ -196,7 +197,7 @@ export default function Project() {
         </div>
 
         {project.sections.map(
-          ({ heading, body, code, chart, storageStack }) => (
+          ({ heading, body, code, chart, storageStack, tracks }) => (
             <section
               key={heading}
               className="grid gap-x-8 gap-y-4 pt-14 md:grid-cols-12 md:pt-20"
@@ -210,6 +211,7 @@ export default function Project() {
                 ))}
                 {storageStack && <StorageStack />}
                 {chart && <BarChart {...chart} />}
+                {tracks && <Music tracks={tracks} />}
                 {code && (
                   <figure>
                     {/* biome-ignore lint/a11y/noNoninteractiveTabindex: so the keyboard can scroll it sideways */}

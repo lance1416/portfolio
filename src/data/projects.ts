@@ -20,11 +20,21 @@ export interface Chart {
   bars: { label: string; value: number; unit: string }[];
 }
 
+export interface Track {
+  /** `public/audio/${file}.m4a` */
+  file: string;
+  title: string;
+  /** Where it's heard. */
+  where: string;
+  seconds: number;
+}
+
 interface CaseSection {
   heading: string;
   body: string[];
   code?: { caption: string; lang: 'ts' | 'rust'; text: string };
   chart?: Chart;
+  tracks?: Track[];
   /** The drawing of KidneyOS's storage stack. */
   storageStack?: true;
 }
@@ -389,6 +399,26 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
         body: [
           'You change shape by folding. Each form has its own three moves: up, down, left makes the frog. The code checks every move as it comes in, so a wrong fold is caught at once, and a form you haven’t found yet won’t fold.',
           'Each shape solves a different kind of puzzle. The frog pulls things closer with its tongue, the crab snips string, and the ninja star flies from wall to wall.',
+        ],
+      },
+      {
+        heading: 'The music',
+        body: [
+          'Lyndon Kwan and Grey Le composed the game’s two themes and designed its sounds.',
+        ],
+        tracks: [
+          {
+            file: 'evogami-menu',
+            title: 'Menu theme',
+            where: 'On the title screen, and in the opening and the ending',
+            seconds: 60,
+          },
+          {
+            file: 'evogami-level',
+            title: 'Level theme',
+            where: 'While you explore the room',
+            seconds: 99,
+          },
         ],
       },
       {

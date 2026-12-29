@@ -217,6 +217,38 @@ test('a project’s pictures take turns, until paused or one is picked', async (
   await expect(shown).toHaveAccessibleName(title);
 });
 
+test('Evogami’s music plays when asked, one track at a time', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/audio/')) asked.push(r.url());
+  });
+  await page.goto('/projects/evogami');
+  const music = page.getByRole('list', { name: 'Music' });
+  await music.scrollIntoViewIfNeeded();
+  expect(asked).toEqual([]);
+
+  await music.getByRole('button', { name: 'Play Menu theme' }).click();
+  await expect(
+    music.getByRole('button', { name: 'Pause Menu theme' }),
+  ).toBeVisible();
+  const position = music.getByRole('slider', { name: /Menu theme/ });
+  await expect.poll(async () => Number(await position.inputValue())).toBe(1);
+
+  await music.getByRole('button', { name: 'Play Level theme' }).click();
+  await expect(
+    music.getByRole('button', { name: 'Pause Level theme' }),
+  ).toBeVisible();
+  await expect(
+    music.getByRole('button', { name: 'Play Menu theme' }),
+  ).toBeVisible();
+
+  const level = music.getByRole('slider', { name: /Level theme/ });
+  await level.fill('60');
+  await expect(level).toHaveAttribute('aria-valuetext', /1:0\d of 1:39/);
+});
+
 test('pictures stay still under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.clock.install();
