@@ -1,8 +1,10 @@
+import { Link } from 'react-router';
 import { PetCat } from '@/components/PetCat';
 import { PixelIcon } from '@/components/PixelIcon';
 import { PixelScene } from '@/components/PixelScene';
 import { useCommandPalette } from '@/context/CommandPaletteContext';
 import { useTerminal } from '@/context/TerminalContext';
+import { RESUME } from '@/data/navigation';
 import { profile } from '@/data/profile';
 import { NAP_BOX, NAP_H, NAP_W, nap, wake } from '@/scene/nap';
 import { CAT_SPOTS, useCatsFound } from '@/utils/cats';
@@ -85,9 +87,9 @@ export function Footer() {
               </a>
             </li>
             <li>
-              <a href={profile.resumeUrl} className={item}>
-                Résumé
-              </a>
+              <Link to={RESUME.path} viewTransition className={item}>
+                {RESUME.name}
+              </Link>
             </li>
             <li>
               <button type="button" onClick={open} className={item}>

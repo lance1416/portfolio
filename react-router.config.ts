@@ -11,6 +11,7 @@ const PAGES = [
   ...projects.map(({ id }) => `/projects/${id}`),
   '/experience',
   '/research',
+  '/resume',
   '/404',
 ];
 

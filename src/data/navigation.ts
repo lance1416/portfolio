@@ -4,3 +4,6 @@ export const NAV_LINKS = [
   { name: 'Experience', path: '/experience' },
   { name: 'Research', path: '/research' },
 ] as const;
+
+/** Apart from the others, so that phones show it beside the menu button. */
+export const RESUME = { name: 'Résumé', path: '/resume' } as const;

@@ -2,7 +2,7 @@ import { Moon, Pause, Play, Sun } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import { useTheme } from '@/context/ThemeContext';
-import { NAV_LINKS } from '@/data/navigation';
+import { NAV_LINKS, RESUME } from '@/data/navigation';
 import { profile } from '@/data/profile';
 import { useAnimations } from '@/hooks/useAnimations';
 import { cn } from '@/utils/cn';
@@ -67,17 +67,16 @@ export function Nav() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  const links = NAV_LINKS.map(({ name, path }) => (
-    <li key={path}>
-      <NavLink
-        to={path}
-        viewTransition
-        className={({ isActive }) => cn(item, isActive && underline)}
-      >
-        {name}
-      </NavLink>
-    </li>
-  ));
+  const link = ({ name, path }: { name: string; path: string }) => (
+    <NavLink
+      to={path}
+      viewTransition
+      className={({ isActive }) => cn(item, isActive && underline)}
+    >
+      {name}
+    </NavLink>
+  );
+  const links = NAV_LINKS.map((page) => <li key={page.path}>{link(page)}</li>);
 
   return (
     <div className="no-print bg-wall">
@@ -97,11 +96,7 @@ export function Nav() {
         <div className="hidden items-center md:flex">
           <ul className="flex">
             {links}
-            <li>
-              <a href={profile.resumeUrl} className={item}>
-                Résumé
-              </a>
-            </li>
+            <li>{link(RESUME)}</li>
           </ul>
           <div className="-mr-3 ml-2">
             <Switches />
@@ -109,9 +104,7 @@ export function Nav() {
         </div>
 
         <div className="-mr-3 flex items-center md:hidden">
-          <a href={profile.resumeUrl} className={item}>
-            Résumé
-          </a>
+          {link(RESUME)}
           <button
             ref={menuButton}
             type="button"

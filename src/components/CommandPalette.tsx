@@ -4,7 +4,7 @@ import { useCommandPalette } from '@/context/CommandPaletteContext';
 import { useTerminal } from '@/context/TerminalContext';
 import { useTheme } from '@/context/ThemeContext';
 import { experienceData } from '@/data/experience';
-import { NAV_LINKS } from '@/data/navigation';
+import { NAV_LINKS, RESUME } from '@/data/navigation';
 import { profile } from '@/data/profile';
 import { projectPath, projects, smallProjects } from '@/data/projects';
 import { dissertationData, educationData } from '@/data/research';
@@ -84,9 +84,9 @@ export function CommandPalette() {
       run: () => go(projectPath(p.id)),
     })),
     {
-      name: 'Résumé',
+      name: RESUME.name,
       keywords: 'resume cv pdf',
-      run: () => window.location.assign(profile.resumeUrl),
+      run: () => go(RESUME.path),
     },
     {
       name: `Email ${profile.email}`,

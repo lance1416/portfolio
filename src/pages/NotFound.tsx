@@ -19,7 +19,7 @@ export const meta = () =>
 
 export default function NotFound() {
   return (
-    <div className="not-found bg-wall">
+    <div className="wall-page bg-wall">
       <div className="container-page flex flex-col gap-12 pt-10 md:pt-16 xl:flex-row xl:justify-between">
         <div>
           <h1 className="heading-page">Page not found</h1>

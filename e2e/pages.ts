@@ -12,6 +12,7 @@ export const PAGES = {
   ...PROJECTS,
   '/experience': 'Experience',
   '/research': 'Research and education',
+  '/resume': 'Résumé',
 };
 
 export const ALL = Object.keys({ ...PAGES, '/nope': '' });

@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { Desk } from '@/components/Desk';
 import { ProjectGallery } from '@/components/ProjectFrame';
 import { experienceData } from '@/data/experience';
+import { RESUME } from '@/data/navigation';
 import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
 import { pageMeta } from '@/utils/meta';
@@ -49,9 +50,9 @@ export default function Home() {
               and Docker.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 md:mt-8">
-              <a href={profile.resumeUrl} className="btn">
-                Download résumé
-              </a>
+              <Link to={RESUME.path} viewTransition className="btn">
+                Read my résumé
+              </Link>
               <a
                 href={`mailto:${profile.email}`}
                 className="link inline-flex min-h-11 items-center font-bold"

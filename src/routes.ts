@@ -16,6 +16,7 @@ export default [
     ),
     route('experience', 'pages/Experience.tsx'),
     route('research', 'pages/Research.tsx'),
+    route('resume', 'pages/Resume.tsx'),
     route('*', 'pages/NotFound.tsx'),
   ]),
 ] satisfies RouteConfig;

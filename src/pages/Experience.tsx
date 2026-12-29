@@ -4,7 +4,7 @@ import { ObjectLinks } from '@/components/ObjectLinks';
 import { PageTop } from '@/components/PageTop';
 import { PixelScene } from '@/components/PixelScene';
 import { experienceData, roleSpan } from '@/data/experience';
-import { profile } from '@/data/profile';
+import { RESUME } from '@/data/navigation';
 import { projectPath } from '@/data/projects';
 import { useNow } from '@/hooks/useNow';
 import {
@@ -56,9 +56,9 @@ export default function Experience() {
   return (
     <>
       <PageTop title="Experience" object={<JobsDesk />}>
-        <a href={profile.resumeUrl} className="btn mt-7">
-          Download résumé
-        </a>
+        <Link to={RESUME.path} viewTransition className="btn mt-7">
+          Read my résumé
+        </Link>
       </PageTop>
 
       <div className="container-page pt-12 md:pt-16">

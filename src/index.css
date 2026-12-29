@@ -212,8 +212,8 @@
     display: none;
   }
 
-  /* The 404's wall runs on behind the sleeping cat, down to the footer's desk. */
-  main:has(> .not-found) + footer {
+  /* Where a page is all wall (the 404, the résumé), it runs on down to the footer's desk. */
+  main:has(> .wall-page) + footer {
     @apply bg-wall;
   }
 

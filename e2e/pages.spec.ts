@@ -83,7 +83,7 @@ test('the first screen of Home has the title, place, stack, résumé and email',
   for (const target of [
     page.getByRole('heading', { level: 1 }),
     page.getByText('Oxford, UK. TypeScript, Python, Rust'),
-    page.getByRole('link', { name: 'Download résumé' }),
+    page.getByRole('link', { name: 'Read my résumé' }),
     page.getByRole('link', { name: 'Email me' }),
   ])
     await expect(target).toBeInViewport({ ratio: 1 });
@@ -161,6 +161,20 @@ test('a project opens out of its compartment, and goes back to its shelf', async
   await page.getByRole('link', { name: 'All projects' }).last().click();
   await expect(page).toHaveURL('/projects');
   await expect(evogami).toBeInViewport();
+});
+
+test('the résumé opens as a page, with the PDF to download', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Read my résumé' }).click();
+  await expect(page).toHaveURL('/resume');
+  await expect(
+    page.getByRole('article').getByRole('heading', { level: 2 }),
+  ).toHaveText(['Experience', 'Projects', 'Education', 'Technical skills']);
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download PDF' }).click();
+  expect((await download).suggestedFilename()).toBe('Sinan-Li-resume.pdf');
 });
 
 test('Back returns to the same place on the page', async ({ page }) => {
