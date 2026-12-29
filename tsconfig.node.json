@@ -24,6 +24,7 @@
   },
   "include": [
     "vite.config.ts",
+    "vite",
     "react-router.config.ts",
     "playwright.config.ts",
     "e2e",

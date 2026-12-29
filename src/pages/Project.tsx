@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { BarChart } from '@/components/BarChart';
+import { Code } from '@/components/Code';
 import { PageTop } from '@/components/PageTop';
 import { PetCat } from '@/components/PetCat';
 import { PixelScene } from '@/components/PixelScene';
@@ -222,8 +223,8 @@ export default function Project() {
               {code && (
                 <figure>
                   {/* biome-ignore lint/a11y/noNoninteractiveTabindex: so the keyboard can scroll it sideways */}
-                  <pre tabIndex={0} className="overflow-x-auto bg-inset p-5">
-                    <code className="font-mono text-meta">{code.text}</code>
+                  <pre tabIndex={0} className="code">
+                    <Code text={code.text} />
                   </pre>
                   <figcaption className="meta mt-3">{code.caption}</figcaption>
                 </figure>

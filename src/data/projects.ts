@@ -21,7 +21,7 @@ export interface Chart {
 interface CaseSection {
   heading: string;
   body: string[];
-  code?: { caption: string; text: string };
+  code?: { caption: string; lang: 'ts' | 'rust'; text: string };
   chart?: Chart;
 }
 
@@ -152,6 +152,7 @@ export const projects: Project[] = [
         ],
         code: {
           caption: 'From apps/api/src/platform/db/scope.ts',
+          lang: 'ts',
           text: `declare const confined: unique symbol
 
 export type Scope = SQL & { readonly [confined]: true }
@@ -218,6 +219,7 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
         code: {
           caption:
             'A test that needs a real timer interrupt, from kernel/src/arch/x86_64/ktests.rs',
+          lang: 'rust',
           text: `kernel_test! {
     /// The timer interrupt counts ticks, and wakes a sleeping thread at its
     /// deadline.

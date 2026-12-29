@@ -222,6 +222,26 @@
     font-variant-ligatures: none;
   }
 
+  /* A snippet, on the grounds its colours were made for (see vite/snippets.ts). */
+  .code {
+    @apply overflow-x-auto border border-rule bg-[#ffffff] p-5 font-mono text-meta;
+
+    span {
+      color: var(--shiki-light);
+    }
+  }
+
+  /* Paper gets the light colours. */
+  @media screen {
+    .dark .code {
+      @apply bg-[#0d1117];
+
+      span {
+        color: var(--shiki-dark);
+      }
+    }
+  }
+
   .pixels {
     image-rendering: pixelated;
   }

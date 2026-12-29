@@ -163,6 +163,23 @@ test('a project opens out of its compartment, and goes back to its shelf', async
   await expect(evogami).toBeInViewport();
 });
 
+test('code is in GitHub’s colours, for the theme that’s on', async ({
+  page,
+}) => {
+  for (const [colorScheme, keyword] of [
+    ['light', 'rgb(207, 34, 46)'],
+    ['dark', 'rgb(255, 123, 114)'],
+  ] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/projects/kidneyos');
+    await expect(page.locator('pre')).toContainText('fn timer_wakes_sleeper()');
+    await expect(page.locator('pre span', { hasText: /^\s*fn$/ })).toHaveCSS(
+      'color',
+      keyword,
+    );
+  }
+});
+
 test('the résumé opens as a page, with the PDF to download', async ({
   page,
 }) => {
