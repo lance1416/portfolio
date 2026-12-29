@@ -78,7 +78,7 @@ export const projects: Project[] = [
       {
         heading: 'What I do on it',
         body: [
-          'I designed most of the first PostgreSQL schema, wrote much of the REST API, and set up the continuous integration and the release pipeline. The platform runs in production on university servers.',
+          'I wrote the largest share of the REST API, built out the first PostgreSQL schema from five tables to ten, and set up the continuous integration and the release pipeline. The platform runs in production on university servers.',
           'I also run the team: interviews, onboarding, and turning what students tell us into a roadmap. I work from the UK and most of the team is in Toronto, so I plan around Toronto’s working hours.',
         ],
       },

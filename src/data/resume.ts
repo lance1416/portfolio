@@ -37,7 +37,7 @@ export const resumeSections: ResumeSection[] = [
         tag: 'Backend + Full Feature Lifecycle',
         bullets: [
           'Built the study platform in **TypeScript**, React, and **PostgreSQL** for **379 users**. Remain its **largest code contributor** and run it in production on university infrastructure with **Docker** and **CI/CD pipelines**.',
-          'Wrote much of the **REST API**, designed most of the initial **PostgreSQL schema** (11 tables), and evolve it through SQL migrations.',
+          'Wrote the largest share of the **REST API**, built out the initial **PostgreSQL schema** from five tables to ten, and evolve it through SQL migrations.',
           'Set up continuous integration and the backend integration tests, then made that suite about **21 times faster** (28 to 1.3 seconds locally) by finding that password hashing in test fixtures dominated the run. The team’s tests, now more than 3,000, run on every pull request.',
           'When the faster suite began failing about one run in three, traced it to requests escaping the per-test transaction and to port collisions, fixed both, and added regression tests that reproduce each cause.',
           'Restructured the backend into **modules with explicit public interfaces** and a fixed dependency order; CI rejects any change that breaks the boundaries.',
