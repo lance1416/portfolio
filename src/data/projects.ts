@@ -10,6 +10,8 @@ export interface ProjectImage {
   /** Height of the widest file. */
   height: number;
   alt: string;
+  /** What it shows, in a line, under the frame. */
+  caption: string;
 }
 
 export interface Chart {
@@ -43,7 +45,8 @@ export interface Project {
   links: ProjectLink[];
   /** Why there's no code link, when there isn't one. */
   codeNote?: string;
-  image?: ProjectImage;
+  /** The first is the one on Home. */
+  images?: ProjectImage[];
   sections: CaseSection[];
 }
 
@@ -68,12 +71,30 @@ export const projects: Project[] = [
       { label: 'Visit IQBank', url: 'https://iqbank.teach.cs.toronto.edu' },
     ],
     codeNote: 'The code is private.',
-    image: {
-      name: 'iqbank',
-      widths: [640, 1280, 2160],
-      height: 1345,
-      alt: 'IQBank showing a past exam on the left and students’ discussion threads about it on the right',
-    },
+    images: [
+      {
+        name: 'iqbank',
+        widths: [640, 1280, 2160],
+        height: 1345,
+        alt: 'IQBank showing a past exam on the left and students’ discussion threads about it on the right',
+        caption: 'A past exam, with the discussion of its questions beside it',
+      },
+      {
+        name: 'iqbank-course',
+        widths: [640, 1280, 2160],
+        height: 1345,
+        alt: 'A course in IQBank, with its hot questions in a row, and its questions listed by topic below',
+        caption:
+          'A course’s page: its busiest questions, then all of them by topic',
+      },
+      {
+        name: 'iqbank-create',
+        widths: [640, 1280, 2160],
+        height: 1345,
+        alt: 'An exam in IQBank with a numbered marker on each part, and the list of questions made from them',
+        caption: 'Turning an exam into questions, marked on its own pages',
+      },
+    ],
     sections: [
       {
         heading: 'What I do on it',
@@ -132,12 +153,36 @@ export const projects: Project[] = [
       'Docker',
     ],
     links: [{ label: 'View code', url: 'https://github.com/lance1416/ctws' }],
-    image: {
-      name: 'ctws',
-      widths: [640, 1280, 2304],
-      height: 1440,
-      alt: 'A note open in CTWS, with a linked person, a checklist, a table and a code block, and the list of notes beside it',
-    },
+    images: [
+      {
+        name: 'ctws',
+        widths: [640, 1280, 2304],
+        height: 1440,
+        alt: 'A note open in CTWS, with a linked person, a checklist, a table and a code block, and the list of notes beside it',
+        caption: 'A note, with the person it mentions linked',
+      },
+      {
+        name: 'ctws-person',
+        widths: [640, 1280, 2304],
+        height: 1440,
+        alt: 'A person’s page in CTWS, with contact details, a birthday, meetings, tasks, reading and a timeline',
+        caption: 'A person’s page: their meetings, tasks and birthday',
+      },
+      {
+        name: 'ctws-board',
+        widths: [640, 1280, 2304],
+        height: 1440,
+        alt: 'A job hunt in CTWS as a board, with columns for applied, phone screen and onsite',
+        caption: 'A job hunt as a board, by stage',
+      },
+      {
+        name: 'ctws-search',
+        widths: [640, 1280, 2304],
+        height: 1440,
+        alt: 'Search in CTWS for “stripe”, finding an organisation, a task, a meeting and a message',
+        caption: 'Search, across everything at once',
+      },
+    ],
     sections: [
       {
         heading: 'The problem',
@@ -285,12 +330,36 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
       },
       { label: 'View code', url: 'https://github.com/TenFold-Games/EVOGAMI' },
     ],
-    image: {
-      name: 'evogami',
-      widths: [640, 1280, 2240],
-      height: 1260,
-      alt: 'The paper crab in Evogami, seen from behind on a desk with a red cup, with two of ten cranes found and the button for folding',
-    },
+    images: [
+      {
+        name: 'evogami',
+        widths: [640, 1280, 2240],
+        height: 1260,
+        alt: 'The paper crab in Evogami, seen from behind on a desk with a red cup, with two of ten cranes found and the button for folding',
+        caption: 'The crab, with the button for folding',
+      },
+      {
+        name: 'evogami-frog',
+        widths: [640, 1280, 2240],
+        height: 1260,
+        alt: 'The paper frog in Evogami on the floor of a tall bedroom, with none of ten cranes found',
+        caption: 'The frog, at the start of the room',
+      },
+      {
+        name: 'evogami-star',
+        widths: [640, 1280, 2240],
+        height: 1260,
+        alt: 'The paper ninja star in Evogami on the rim of a red hanging lantern, with nine of ten cranes found',
+        caption: 'The ninja star, up among the lanterns',
+      },
+      {
+        name: 'evogami-title',
+        widths: [640, 1280, 2240],
+        height: 1260,
+        alt: 'Evogami’s title screen, with its name in folded paper letters, paper cranes on strings, and a menu on a purple star',
+        caption: 'The title screen',
+      },
+    ],
     sections: [
       {
         heading: 'How folding works',

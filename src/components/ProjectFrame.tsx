@@ -22,17 +22,18 @@ function ProjectFrame({
   project: Project;
   place: (typeof PLACES)[number];
 }) {
-  const picture = cn('aspect-16/10', place.picture);
+  const picture = project.images?.[0];
+  const shape = cn('aspect-16/10', place.picture);
   const large = place.li.includes('span-7');
   return (
     <li className={cn('group relative', place.li)}>
       <div className="frame">
-        {project.image ? (
+        {picture ? (
           <ProjectImage
             id={project.id}
-            image={project.image}
+            image={picture}
             sizes={`(min-width: 1248px) ${large ? 626 : 331}px, (min-width: 1024px) ${large ? 52 : 26}vw, (min-width: 768px) 42vw, 88vw`}
-            className={cn('w-full object-cover object-top', picture)}
+            className={cn('w-full object-cover object-top', shape)}
           />
         ) : (
           // No screenshot would say much about a kernel: its object stands in,
@@ -40,7 +41,7 @@ function ProjectFrame({
           <div
             className={cn(
               'flex flex-col items-center justify-end overflow-hidden bg-wall',
-              picture,
+              shape,
             )}
           >
             <PixelScene

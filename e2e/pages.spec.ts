@@ -163,6 +163,26 @@ test('a project opens out of its compartment, and goes back to its shelf', async
   await expect(evogami).toBeInViewport();
 });
 
+test('a small picture opens in the large frame, without moving the page', async ({
+  page,
+}) => {
+  await page.goto('/projects/evogami');
+  const large = page.locator('figure .frame img');
+  const small = page.getByRole('list', { name: 'Pictures' });
+  await expect(small.getByRole('button')).toHaveCount(4);
+  const star = small.getByRole('button', { name: /ninja star/ });
+  await star.scrollIntoViewIfNeeded();
+  const before = await star.boundingBox();
+  await star.press('Enter');
+  await expect(large).toHaveAttribute('alt', /ninja star/);
+  await expect(star).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('figure figcaption')).toContainText('ninja star');
+  await expect
+    .poll(() => large.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  expect(await star.boundingBox()).toEqual(before);
+});
+
 test('code is in GitHub’s colours, for the theme that’s on', async ({
   page,
 }) => {

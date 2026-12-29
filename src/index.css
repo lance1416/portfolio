@@ -252,6 +252,10 @@
   @apply border-8 border-wood-top bg-wood-front p-1 outline-3 outline-wood-front md:border-12;
 }
 
+@utility frame-small {
+  @apply border-4 border-wood-top bg-wood-front p-0.5 outline-2 outline-wood-front;
+}
+
 /*
  * Page changes: a quick crossfade; a project's screenshot travels between its
  * frame on Home and its page (see ProjectImage). Nothing on a page ever starts hidden.

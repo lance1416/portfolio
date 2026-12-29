@@ -4,8 +4,8 @@ import { BarChart } from '@/components/BarChart';
 import { Code } from '@/components/Code';
 import { PageTop } from '@/components/PageTop';
 import { PetCat } from '@/components/PetCat';
+import { Pictures } from '@/components/Pictures';
 import { PixelScene } from '@/components/PixelScene';
-import { ProjectImage } from '@/components/ProjectImage';
 import { StorageStack } from '@/components/StorageStack';
 import {
   type Project as ProjectData,
@@ -192,16 +192,12 @@ export default function Project() {
         </dl>
 
         <div className="mt-10 md:mt-14">
-          {project.image ? (
-            <div className="frame">
-              <ProjectImage
-                id={project.id}
-                image={project.image}
-                sizes="(min-width: 1248px) 1120px, 90vw"
-                eager
-                className="h-auto w-full"
-              />
-            </div>
+          {project.images ? (
+            <Pictures
+              key={project.id}
+              id={project.id}
+              images={project.images}
+            />
           ) : (
             <StorageStack />
           )}
