@@ -283,18 +283,26 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
         label: 'Play on itch.io',
         url: 'https://tenfold-games.itch.io/evogami',
       },
+      { label: 'View code', url: 'https://github.com/TenFold-Games/EVOGAMI' },
     ],
     image: {
       name: 'evogami',
-      widths: [640, 960],
-      height: 400,
-      alt: 'Evogami’s title art: its name in folded paper letters, with origami butterflies around it',
+      widths: [640, 1280, 2240],
+      height: 1260,
+      alt: 'The paper crab in Evogami, seen from behind on a desk with a red cup, with two of ten cranes found and the button for folding',
     },
     sections: [
       {
+        heading: 'How folding works',
+        body: [
+          'You change shape by folding. Each form has its own three moves: up, down, left makes the frog. The code checks every move as it comes in, so a wrong fold is caught at once, and a form you haven’t found yet won’t fold.',
+          'Each shape solves a different kind of puzzle. The frog pulls things closer with its tongue, the crab snips string, and the ninja star flies from wall to wall.',
+        ],
+      },
+      {
         heading: 'What I built',
         body: [
-          'The game turns on changing shape, so the centre of the code is a state machine: each origami form has its own movement, and the transitions between them are explicit. Around it I wrote the character movement with ground and wall detection, the interface, and one input layer for keyboard, mouse, and Xbox and PlayStation controllers.',
+          'Each form is a state with its own movement, so adding a shape doesn’t mean rewriting the others. Around that I wrote the character movement with ground and wall detection, most of the interface, and one input layer for keyboard, mouse, and Xbox and PlayStation controllers.',
         ],
       },
       {
