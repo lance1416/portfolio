@@ -146,6 +146,13 @@ export const projects: Project[] = [
         ],
       },
       {
+        heading: 'An editor that reads like the page',
+        body: [
+          'Notes are Markdown, but you rarely see the marks. The line you’re typing on shows its source, and everything else is already set: headings, checkboxes, tables, code and maths. Text never changes size as the cursor moves, so nothing jumps.',
+          'What to show is worked out from the text and the cursor alone, so most of it can be tested without a browser.',
+        ],
+      },
+      {
         heading: 'Making a missing filter a type error',
         body: [
           'One server can hold several accounts, and nobody should ever see another person’s data. Every row belongs to a workspace, and forgetting that filter in one query would be enough to leak it. Reviewing for it by eye doesn’t scale, so I made it a matter of types. A query’s conditions are only accepted after a Scope, and only one file can create one.',
@@ -172,6 +179,12 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
         heading: 'Meetings that stay at nine',
         body: [
           'A weekly 09:00 in Toronto should stay at 09:00 when the clocks change. Storing the moment in UTC gets that wrong twice a year, so a series is stored as a local time and a time zone, and each meeting is worked out from those.',
+        ],
+      },
+      {
+        heading: 'Birthdays in two calendars',
+        body: [
+          'Some of the people I know keep their birthday by the lunar calendar, so it lands on a different day each year. Some are born in a leap month, which most years don’t have. CTWS finds the next one, and when a year has no such day it picks an earlier one and says why.',
         ],
       },
       {
