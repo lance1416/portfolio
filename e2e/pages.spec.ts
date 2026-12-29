@@ -167,7 +167,7 @@ test('a small picture opens in the large frame, without moving the page', async 
   page,
 }) => {
   await page.goto('/projects/evogami');
-  const large = page.locator('figure .frame img');
+  const large = page.locator('figure .frame img:not([aria-hidden])');
   const small = page.getByRole('list', { name: 'Pictures' });
   await expect(small.getByRole('button')).toHaveCount(4);
   const star = small.getByRole('button', { name: /ninja star/ });
@@ -181,6 +181,53 @@ test('a small picture opens in the large frame, without moving the page', async 
     .poll(() => large.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
   expect(await star.boundingBox()).toEqual(before);
+});
+
+test('a project’s pictures take turns, until paused or one is picked', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/projects/evogami');
+  const small = page.getByRole('list', { name: 'Pictures' });
+  const shown = small.locator('[aria-current]');
+  const title = /title screen/;
+  const frog = /frog/;
+  const wait = async () => {
+    // Long enough for the page to notice where it's been scrolled to.
+    await page.waitForTimeout(300);
+    await page.clock.runFor(6500);
+  };
+  await expect(shown).toHaveAccessibleName(title);
+  await page.locator('figure .frame').first().scrollIntoViewIfNeeded();
+  await page.locator('figure figcaption').first().scrollIntoViewIfNeeded();
+  await wait();
+  await expect(shown).toHaveAccessibleName(frog);
+
+  await page.getByRole('button', { name: 'Pause pictures' }).click();
+  await wait();
+  await expect(shown).toHaveAccessibleName(frog);
+
+  await page.getByRole('button', { name: 'Play pictures' }).click();
+  await wait();
+  await expect(shown).toHaveAccessibleName(/crab/);
+
+  await small.getByRole('button', { name: title }).click();
+  await page.mouse.move(0, 0);
+  await wait();
+  await expect(shown).toHaveAccessibleName(title);
+});
+
+test('pictures stay still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await page.goto('/projects/evogami');
+  await page.locator('figure figcaption').first().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.clock.runFor(20_000);
+  await expect(page.locator('figure figcaption').first()).toHaveText(
+    /title screen/,
+  );
+  await expect(page.getByRole('button', { name: /pictures/ })).toHaveCount(0);
 });
 
 test('code is in GitHub’s colours, for the theme that’s on', async ({

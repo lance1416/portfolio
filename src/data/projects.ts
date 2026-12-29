@@ -76,19 +76,19 @@ export const projects: Project[] = [
     codeNote: 'The code is private.',
     images: [
       {
-        name: 'iqbank',
-        widths: [640, 1280, 2160],
-        height: 1345,
-        alt: 'IQBank showing a past exam on the left and students’ discussion threads about it on the right',
-        caption: 'A past exam, with the discussion of its questions beside it',
-      },
-      {
         name: 'iqbank-course',
         widths: [640, 1280, 2160],
         height: 1345,
         alt: 'A course in IQBank, with its hot questions in a row, and its questions listed by topic below',
         caption:
           'A course’s page: its busiest questions, then all of them by topic',
+      },
+      {
+        name: 'iqbank',
+        widths: [640, 1280, 2160],
+        height: 1345,
+        alt: 'IQBank showing a past exam on the left and students’ discussion threads about it on the right',
+        caption: 'A past exam, with the discussion of its questions beside it',
       },
       {
         name: 'iqbank-create',
@@ -158,13 +158,6 @@ export const projects: Project[] = [
     links: [{ label: 'View code', url: 'https://github.com/lance1416/ctws' }],
     images: [
       {
-        name: 'ctws',
-        widths: [640, 1280, 2304],
-        height: 1440,
-        alt: 'A note open in CTWS, with a linked person, a checklist, a table and a code block, and the list of notes beside it',
-        caption: 'A note, with the person it mentions linked',
-      },
-      {
         name: 'ctws-person',
         widths: [640, 1280, 2304],
         height: 1440,
@@ -177,6 +170,13 @@ export const projects: Project[] = [
         height: 1440,
         alt: 'A job hunt in CTWS as a board, with columns for applied, phone screen and onsite',
         caption: 'A job hunt as a board, by stage',
+      },
+      {
+        name: 'ctws',
+        widths: [640, 1280, 2304],
+        height: 1440,
+        alt: 'A note open in CTWS, with a linked person, a checklist, a table and a code block, and the list of notes beside it',
+        caption: 'A note, with the person it mentions linked',
       },
       {
         name: 'ctws-search',
@@ -355,11 +355,11 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
     ],
     images: [
       {
-        name: 'evogami',
+        name: 'evogami-title',
         widths: [640, 1280, 2240],
         height: 1260,
-        alt: 'The paper crab in Evogami, seen from behind on a desk with a red cup, with two of ten cranes found and the button for folding',
-        caption: 'The crab, with the button for folding',
+        alt: 'Evogami’s title screen, with its name in folded paper letters, paper cranes on strings, and a menu on a purple star',
+        caption: 'The title screen',
       },
       {
         name: 'evogami-frog',
@@ -369,18 +369,18 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
         caption: 'The frog, at the start of the room',
       },
       {
+        name: 'evogami',
+        widths: [640, 1280, 2240],
+        height: 1260,
+        alt: 'The paper crab in Evogami, seen from behind on a desk with a red cup, with two of ten cranes found and the button for folding',
+        caption: 'The crab, with the button for folding',
+      },
+      {
         name: 'evogami-star',
         widths: [640, 1280, 2240],
         height: 1260,
         alt: 'The paper ninja star in Evogami on the rim of a red hanging lantern, with nine of ten cranes found',
         caption: 'The ninja star, up among the lanterns',
-      },
-      {
-        name: 'evogami-title',
-        widths: [640, 1280, 2240],
-        height: 1260,
-        alt: 'Evogami’s title screen, with its name in folded paper letters, paper cranes on strings, and a menu on a purple star',
-        caption: 'The title screen',
       },
     ],
     sections: [

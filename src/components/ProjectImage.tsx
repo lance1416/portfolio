@@ -11,16 +11,23 @@ export function ProjectImage({
   image,
   sizes,
   eager,
+  hidden,
+  placeholder,
   className,
 }: {
   id: string;
   image: Image;
   sizes: string;
   eager?: boolean;
+  /** Not the one that travels, and nothing to a screen reader. */
+  hidden?: boolean;
+  /** A file to show until this one has loaded. */
+  placeholder?: string;
   className?: string;
 }) {
   const toOrFromHome = useViewTransitionState('/');
-  const travelling = useViewTransitionState(projectPath(id)) && toOrFromHome;
+  const travelling =
+    useViewTransitionState(projectPath(id)) && toOrFromHome && !hidden;
   const src = (w: number) => `/projects/${image.name}-${w}.webp`;
   const widest = Math.max(...image.widths);
   return (
@@ -31,9 +38,14 @@ export function ProjectImage({
       width={widest}
       height={image.height}
       alt={image.alt}
+      aria-hidden={hidden || undefined}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
-      style={{ viewTransitionName: travelling ? 'project-image' : undefined }}
+      style={{
+        viewTransitionName: travelling ? 'project-image' : undefined,
+        background:
+          placeholder && `url(${placeholder}) center / contain no-repeat`,
+      }}
       className={className}
     />
   );
