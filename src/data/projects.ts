@@ -202,9 +202,9 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
     blurb:
       'A kernel written from scratch. I was the main author of its storage code and wrote its keyboard driver.',
     summary:
-      'A kernel written from scratch in Rust for teaching operating systems. I was the main author of its storage code and wrote its keyboard driver. In 2026 I came back to add tests that run inside the kernel.',
-    role: 'Storage and driver author',
-    team: '8 people, supervised by Professor Kuei Sun',
+      'A kernel written from scratch in Rust for teaching operating systems. In 2024 I was the main author of its storage code and wrote its keyboard driver. In 2026 I moved it to 64-bit in my own fork, and rebuilt much of what I found on the way.',
+    role: 'Storage and driver author in 2024; sole developer of the 2026 fork',
+    team: '8 people in 2024, supervised by Professor Kuei Sun',
     period: '2024, and again in 2026',
     stack: ['Rust', 'x86 assembly', 'QEMU', 'GitHub Actions'],
     links: [
@@ -221,6 +221,19 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
         body: [
           'I wrote most of what sits between the filesystem and the disk. The ATA driver starts a transfer and puts the calling thread to sleep on a semaphore, and the disk’s interrupt wakes it. While one thread waits for the disk, the others keep running.',
           'Above it is a block layer that hides which hardware a sector comes from, so the filesystem only ever asks for a numbered block. It also reads the partition table at boot and registers each partition as a device of its own.',
+          'Coming back two years later, I found the weak spot in my own driver: it waited for the disk’s interrupt with no time limit, so one lost interrupt would have left a thread asleep for good. Now every wait has a deadline, and a disk that stops answering gives an error.',
+        ],
+      },
+      {
+        heading: 'Moving to 64-bit',
+        body: [
+          'The original kernel ran on 32-bit x86. In my fork it starts in 64-bit mode with its own boot code, page tables and interrupt handling, and runs 64-bit programs. I kept both versions building until the new one could run everything, then removed the old one.',
+        ],
+      },
+      {
+        heading: 'Keeping the kernel out of programs’ memory',
+        body: [
+          'A kernel that follows a bad pointer from a program can be tricked into reading or running the wrong thing. So the processor now blocks the kernel from running a program’s code at all, and from touching its data outside two small copying functions. Two tests break those rules on purpose, and pass only if the kernel stops.',
         ],
       },
       {
