@@ -25,6 +25,8 @@ interface CaseSection {
   body: string[];
   code?: { caption: string; lang: 'ts' | 'rust'; text: string };
   chart?: Chart;
+  /** The drawing of KidneyOS's storage stack. */
+  storageStack?: true;
 }
 
 export interface Project {
@@ -45,8 +47,9 @@ export interface Project {
   links: ProjectLink[];
   /** Why there's no code link, when there isn't one. */
   codeNote?: string;
-  /** The first is the one on Home. */
-  images?: ProjectImage[];
+  /** The first is the one on Home, unless the project's object stands in. */
+  images: ProjectImage[];
+  objectOnHome?: true;
   sections: CaseSection[];
 }
 
@@ -260,9 +263,29 @@ export const within = (scope: Scope, ...conditions: (SQL | undefined)[]): SQL =>
       },
       { label: 'Read the docs', url: 'https://lance1416.github.io/KidneyOS/' },
     ],
+    images: [
+      {
+        name: 'kidneyos-boot',
+        widths: [720, 1440, 2160],
+        height: 1200,
+        alt: 'KidneyOS’s startup messages, white on black: memory protections on, the root filesystem mounted, a 49 MiB disk found with two partitions, then the shell’s prompt',
+        caption:
+          'Starting up: the disk driver finds two partitions, then the shell opens',
+      },
+      {
+        name: 'kidneyos-tests',
+        widths: [720, 1440, 2160],
+        height: 1200,
+        alt: 'KidneyOS running its own tests, each named and marked ok, and ending with “passed (22 tests)”',
+        caption: 'The kernel running its own tests: all 22 pass',
+      },
+    ],
+    // Its pictures are only text, too small to read there.
+    objectOnHome: true,
     sections: [
       {
         heading: 'The storage stack',
+        storageStack: true,
         body: [
           'I wrote most of what sits between the filesystem and the disk. The ATA driver starts a transfer and puts the calling thread to sleep on a semaphore, and the disk’s interrupt wakes it. While one thread waits for the disk, the others keep running.',
           'Above it is a block layer that hides which hardware a sector comes from, so the filesystem only ever asks for a numbered block. It also reads the partition table at boot and registers each partition as a device of its own.',

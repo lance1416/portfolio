@@ -22,13 +22,13 @@ function ProjectFrame({
   project: Project;
   place: (typeof PLACES)[number];
 }) {
-  const picture = project.images?.[0];
+  const [picture] = project.images;
   const shape = cn('aspect-16/10', place.picture);
   const large = place.li.includes('span-7');
   return (
     <li className={cn('group relative', place.li)}>
       <div className="frame">
-        {picture ? (
+        {!project.objectOnHome ? (
           <ProjectImage
             id={project.id}
             image={picture}
@@ -36,8 +36,7 @@ function ProjectFrame({
             className={cn('w-full object-cover object-top', shape)}
           />
         ) : (
-          // No screenshot would say much about a kernel: its object stands in,
-          // on its own piece of the desk.
+          // The object, on its own piece of the desk.
           <div
             className={cn(
               'flex flex-col items-center justify-end overflow-hidden bg-wall',

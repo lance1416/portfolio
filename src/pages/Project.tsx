@@ -192,42 +192,39 @@ export default function Project() {
         </dl>
 
         <div className="mt-10 md:mt-14">
-          {project.images ? (
-            <Pictures
-              key={project.id}
-              id={project.id}
-              images={project.images}
-            />
-          ) : (
-            <StorageStack />
-          )}
+          <Pictures key={project.id} id={project.id} images={project.images} />
         </div>
 
-        {project.sections.map(({ heading, body, code, chart }) => (
-          <section
-            key={heading}
-            className="grid gap-x-8 gap-y-4 pt-14 md:grid-cols-12 md:pt-20"
-          >
-            <h2 className="heading-section md:col-span-4">{heading}</h2>
-            <div className="min-w-0 space-y-5 md:col-span-8">
-              {body.map((paragraph) => (
-                <p key={paragraph} className="max-w-[65ch]">
-                  {paragraph}
-                </p>
-              ))}
-              {chart && <BarChart {...chart} />}
-              {code && (
-                <figure>
-                  {/* biome-ignore lint/a11y/noNoninteractiveTabindex: so the keyboard can scroll it sideways */}
-                  <pre tabIndex={0} className="code">
-                    <Code text={code.text} />
-                  </pre>
-                  <figcaption className="meta mt-3">{code.caption}</figcaption>
-                </figure>
-              )}
-            </div>
-          </section>
-        ))}
+        {project.sections.map(
+          ({ heading, body, code, chart, storageStack }) => (
+            <section
+              key={heading}
+              className="grid gap-x-8 gap-y-4 pt-14 md:grid-cols-12 md:pt-20"
+            >
+              <h2 className="heading-section md:col-span-4">{heading}</h2>
+              <div className="min-w-0 space-y-5 md:col-span-8">
+                {body.map((paragraph) => (
+                  <p key={paragraph} className="max-w-[65ch]">
+                    {paragraph}
+                  </p>
+                ))}
+                {storageStack && <StorageStack />}
+                {chart && <BarChart {...chart} />}
+                {code && (
+                  <figure>
+                    {/* biome-ignore lint/a11y/noNoninteractiveTabindex: so the keyboard can scroll it sideways */}
+                    <pre tabIndex={0} className="code">
+                      <Code text={code.text} />
+                    </pre>
+                    <figcaption className="meta mt-3">
+                      {code.caption}
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+            </section>
+          ),
+        )}
 
         <NextProject project={next} from={project.id} />
       </div>
