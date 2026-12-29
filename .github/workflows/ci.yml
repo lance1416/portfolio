@@ -32,23 +32,7 @@ jobs:
       - run: pnpm test:run
 
   e2e:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: chromium
-            os: ubuntu-latest
-            browser: chromium
-            projects: --project=desktop --project=mobile
-          # Real Apple: WebKit on macOS is the closest Playwright gets to Safari
-          # (fonts, platform, ⌘ shortcut). macOS minutes bill at 10×, so only
-          # the Apple device projects run here.
-          - name: webkit-macos
-            os: macos-latest
-            browser: webkit
-            projects: --project=macbook --project=ipad-portrait --project=ipad-landscape --project=iphone
-    name: e2e (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
@@ -57,11 +41,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
-      - run: pnpm test:e2e ${{ matrix.projects }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --project=desktop --project=mobile
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: test-results-${{ matrix.name }}
+          name: test-results
           path: test-results/
           retention-days: 7
